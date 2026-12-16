@@ -63,13 +63,17 @@ CITATION.cff
 # Assets - exclude SVGs and Windows-only tool binaries (used only for native Windows dev,
 # never copied into the Docker image — see Dockerfile)
 assets/*.svg
-assets/tools/win-x64
+assets/tools/windows-x64
+assets/desktop
 
 # Python cache
 **/__pycache__
 
 # Local tooling config
-lefthook.yml
+hk.pkl
 mise.toml
+mise-tasks
 process-compose.yaml
-**/Justfile
+
+# The browser end-to-end suite drives the image from outside
+e2e/browser

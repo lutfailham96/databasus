@@ -251,7 +251,7 @@ export default function DatabasusVsWalGPage() {
                   todas as bases de dados suportadas.
                 </li>
                 <li>
-                  <strong>Suporte a versões</strong>: suporta as versões 12 a 18
+                  <strong>Suporte a versões</strong>: suporta as versões 12 a 19
                   do PostgreSQL, com otimizações específicas por versão.
                 </li>
                 <li>
@@ -750,11 +750,10 @@ export default function DatabasusVsWalGPage() {
               <ul>
                 <li>Armazenamento local</li>
                 <li>Amazon S3 e serviços compatíveis com S3</li>
-                <li>Google Drive</li>
                 <li>Cloudflare R2</li>
                 <li>Azure Blob Storage</li>
                 <li>NAS (armazenamento conectado à rede)</li>
-                <li>Dropbox</li>
+                <li>FTP</li>
               </ul>
 
               <h3 id="storage-wal-g">Armazenamento no WAL-G</h3>

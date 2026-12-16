@@ -1,27 +1,38 @@
-import type { en } from './en';
+import type { en } from '@/shared/i18n/locales/en';
 
 export const pt: typeof en = {
   language: {
     nativeName: 'Português',
   },
   common: {
+    dateTimeWithRelativeTime: '{{time}} ({{relativeTime}})',
+    calendar: {
+      monthLevelControl: 'Escolher mês',
+      yearLevelControl: 'Escolher ano',
+      nextMonth: 'Próximo mês',
+      previousMonth: 'Mês anterior',
+      nextYear: 'Próximo ano',
+      previousYear: 'Ano anterior',
+      nextDecade: 'Próxima década',
+      previousDecade: 'Década anterior',
+      seconds: 'Segundos',
+    },
     actions: {
-      add: 'Adicionar',
+      clear: 'Limpar',
+      togglePasswordVisibility: 'Mostrar ou ocultar senha',
       back: 'Voltar',
       cancel: 'Cancelar',
       close: 'Fechar',
-      confirm: 'Confirmar',
       continue: 'Continuar',
       copy: 'Copiar',
       create: 'Criar',
       delete: 'Excluir',
-      download: 'Baixar',
       edit: 'Editar',
       ok: 'OK',
-      refresh: 'Atualizar',
       remove: 'Remover',
       retry: 'Tentar novamente',
       save: 'Salvar',
+      transfer: 'Transferir',
     },
     answers: {
       no: 'Não',
@@ -37,17 +48,19 @@ export const pt: typeof en = {
       username: 'Nome de usuário',
     },
     states: {
-      disabled: 'Desativado',
       enabled: 'Ativado',
       loading: 'Carregando...',
     },
     messages: {
       copiedToClipboard: 'Copiado para a área de transferência',
+      addressChangedEnterSecretAgain: 'O endereço mudou. Informe este valor novamente.',
     },
     // Joins translated words into one list (Chinese uses 、)
     listSeparator: ', ',
+    websiteLink: 'Site do Databasus',
     confirmation: {
       title: 'Confirmação',
+      actionCountdown: '{{action}} ({{seconds}})',
     },
   },
   app: {
@@ -62,6 +75,7 @@ export const pt: typeof en = {
       system: 'Sistema',
     },
     navigation: {
+      menu: 'Menu de navegação',
       databases: 'Bancos de dados',
       storages: 'Armazenamentos',
       notifiers: 'Canais de notificação',
@@ -72,26 +86,21 @@ export const pt: typeof en = {
       docs: 'Documentação',
       documentation: 'Documentação',
       community: 'Comunidade',
+      discord: 'Discord',
+      telegram: 'Telegram',
+      installationTypeHint:
+        'Modo desktop ou servidor, arquitetura do processador e método de instalação.',
       newVersionAvailable: 'Nova versão disponível',
     },
     diskUsage: {
       title: 'Uso do disco',
       hint: 'Para fazer backups localmente e restaurá-los, o disco precisa ter espaço suficiente. Para restaurar, é preciso ter livre o mesmo espaço que o backup ocupa.',
-      compactSummary: '{{used}} de {{total}} GB<lineBreak/>em uso ({{percent}}%)',
       summary: '{{used}} de {{total}} GB em uso ({{percent}}%)',
     },
     workspaceSelection: {
-      createShort: 'Criar',
       create: 'Criar espaço de trabalho',
       selected: 'Espaço de trabalho',
-      placeholder: 'Selecione um espaço de trabalho',
-      search: 'Buscar espaços de trabalho...',
-      notFound: 'Nenhum espaço de trabalho encontrado',
       createNew: '+ Novo espaço de trabalho',
-    },
-    sponsorship: {
-      link: 'Apoiar',
-      hint: 'O Databasus salvou seus dados? Apoie o projeto para que ele continue gratuito, mantido e independente',
     },
     starButton: {
       label: 'Dar estrela no GitHub',
@@ -104,31 +113,55 @@ export const pt: typeof en = {
         'Não foi possível acessar a área de transferência automaticamente. Cole o conteúdo no campo abaixo.',
       placeholder: 'Cole aqui a string de conexão...',
     },
-    auth: {
-      accountsCheckFailed:
-        'Não foi possível verificar se a instância possui alguma conta: {{error}}',
-    },
     oauthCallback: {
       failedTitle: 'Falha na autenticação',
-      codeNotFound: 'Código de autorização não encontrado',
-      stateMissing: 'Parâmetro state do OAuth ausente',
-      invalidProvider: 'Provedor OAuth inválido',
+      notCompleted: 'O login não foi concluído. Comece novamente.',
       returnToSignIn: 'Voltar para o login',
       completing: 'Concluindo a autenticação...',
     },
-    oauthStorage: {
-      configNotFound: 'Configuração do armazenamento Google Drive não encontrada',
-      exchangeFailed: 'Não foi possível trocar o código OAuth',
-      unsupportedType: 'Este tipo de armazenamento não aceita OAuth',
-      invalidState: 'O parâmetro state do OAuth é inválido',
-      paramNotFound:
-        'Parâmetro OAuth não encontrado. Verifique se a URL de redirecionamento está configurada corretamente.',
-      addStorageTitle: 'Adicionar armazenamento',
-      storageDescription:
-        'Armazenamento é o lugar onde os backups ficam guardados (disco local, S3, etc.)',
-    },
   },
   errors: {
+    storageChanged: 'As configurações mudaram. Confira antes de testar novamente.',
+    cleanupPending:
+      'A limpeza de arquivos ainda está em andamento. Aguarde a conclusão ou exclua os armazenamentos afetados individualmente, confirmando que os arquivos restantes terão que ser removidos manualmente.',
+    alreadyMember: 'Este usuário já é membro do espaço de trabalho.',
+    userNotFound: 'Nenhuma conta usa este e-mail.',
+    cannotChangeOwnRole: 'Você não pode alterar seu próprio papel no espaço de trabalho.',
+    ownerRequiresTransfer:
+      'O proprietário não pode ser alterado nem removido. Primeiro transfira a propriedade para outro membro.',
+    workspaceNotEmpty:
+      'O espaço de trabalho ainda tem bancos de dados. Exclua-os primeiro e depois exclua o espaço de trabalho.',
+    databaseConnectionFailed: 'Não foi possível conectar ao banco de dados: {{detail}}',
+    slotWalLimitMissing:
+      'Este servidor não tem um limite para as alterações que guarda para o Databasus. Defina o limite e salve novamente.',
+    slotWalLimitNotSettable:
+      'O Databasus não conseguiu definir o limite. Execute estes comandos como superusuário e depois use Verificar novamente.',
+    inUse:
+      'Ainda está em uso por um banco de dados ou por um backup ou restauração em andamento. Tente novamente quando nada o estiver usando.',
+    backupDeletionBlocked:
+      'Não foi possível excluir o backup. Tente novamente. Se o problema persistir, verifique a proteção contra exclusão e as permissões de acesso ao armazenamento.',
+    backupNotCompleted: 'Só é possível verificar um backup concluído.',
+    alreadyRunning: 'Isso já está em andamento. Aguarde a conclusão e tente novamente.',
+    noExtendableChain: 'Execute um backup completo antes de iniciar um incremental.',
+    noRestorableBackup: 'Não há backup concluído que possa ser restaurado.',
+    targetTimeUnreachable:
+      'Os backups e o WAL disponíveis não permitem restaurar para o momento solicitado.',
+    notRunning: 'Isso não está mais em andamento, então não há nada para cancelar.',
+    databasusBackupInUse:
+      'Este é o último armazenamento onde o Databasus guarda os próprios backups, então ele não pode ser excluído. Peça ao administrador do servidor que adicione outro armazenamento ou desative os backups do Databasus neste.',
+    storageUnavailable: 'O armazenamento não pode fornecer este arquivo.',
+    recoveryIncompatible:
+      'Esta versão do Databasus não consegue recuperar este arquivo de backup do Databasus.',
+    recoveryNotReady: 'Esta recuperação não permite essa ação no estado atual.',
+    identityProofInvalid: 'O código de confirmação está incorreto, expirou ou já foi usado.',
+    identityProofUnavailable:
+      'Não é possível enviar um código de confirmação: não há servidor de e-mail nem endereço que possa recebê-lo.',
+    archiveTooLarge: 'O arquivo excede o limite de upload configurado.',
+    onboardingStepOutOfOrder:
+      'Conclua primeiro a etapa anterior da configuração inicial. Recarregue a página para continuar.',
+    instanceUnhealthy: 'A instância apresenta problemas.',
+    insufficientDiskSpace:
+      'O servidor do Databasus não tem espaço livre em disco suficiente: {{detail}}',
     unknown: 'Algo deu errado. Tente novamente.',
     networkUnreachable:
       'Não foi possível acessar o servidor do Databasus. Verifique sua conexão e tente novamente.',
@@ -136,23 +169,55 @@ export const pt: typeof en = {
       'O servidor não conseguiu concluir a solicitação (HTTP {{status}}). Tente novamente mais tarde.',
     signInCodeIncorrect: 'Código incorreto.',
     pendingSignInNotUsable: 'Este login não pode mais ser concluído. Entre novamente.',
+    pendingSignInNotResendable: 'Esta etapa do login não envia códigos.',
+    secondFactorInvalid: 'O código está errado ou já foi usado.',
+    tooManyWrongCodes:
+      'Foram digitados códigos errados demais para esta conta. Você poderá tentar de novo em até uma hora.',
+    authenticatorAppRequired:
+      'Esta instância exige um aplicativo autenticador, então ele não pode ser desconectado. Você pode substituí-lo.',
+    authenticatorSetupNotUsable:
+      'Esta configuração expirou ou recebeu códigos errados demais. Conecte o aplicativo de novo desde o início.',
     signInCodeNotSent:
       'A instância não conseguiu enviar o código de acesso. Tente mais tarde ou fale com um administrador.',
     tooManySignInCodes:
       'Foram solicitados códigos de acesso demais para esta conta na última hora. Tente mais tarde.',
     signInCodeResentTooSoon:
       'Um código foi enviado há menos de um minuto. Espere um minuto antes de pedir outro.',
-    rateLimitExceeded: 'Tentativas demais. Espere um pouco e tente novamente.',
+    rateLimited: 'Tentativas demais. Espere um pouco e tente novamente.',
     emailNotConfigured: 'A instância não tem um servidor de e-mail configurado.',
+    invitationNotFound: 'Convite não encontrado ou expirado.',
+    publicUrlNotConfigured:
+      'A instância não tem um endereço público configurado. Defina DATABASUS_URL para enviar links de convite por e-mail.',
     adminEmailMissing:
       'Sua conta não tem um endereço de e-mail válido para receber o e-mail de teste.',
+    invalidRequest:
+      'O servidor recusou a solicitação por ser inválida. Recarregue a página e tente novamente.',
+    notFound: 'O item solicitado não foi encontrado. Ele pode ter sido excluído.',
+    internal: 'Ocorreu um erro interno no servidor. Tente novamente mais tarde.',
+    unauthenticated: 'Sua sessão terminou. Entre novamente.',
+    permissionDenied: 'Você não tem permissão para fazer isso.',
+    humanVerificationFailed:
+      'A verificação humana falhou. Conclua a verificação e tente novamente.',
+    emailNotFound: 'Nenhuma conta foi encontrada com este e-mail. Confira o endereço.',
+    passwordIncorrect: 'A senha está incorreta.',
+    passwordNotSet: 'Esta conta não tem senha.',
+    passwordNotSetGoogle: 'Esta conta não tem senha. Entre com o Google.',
+    passwordNotSetGithub: 'Esta conta não tem senha. Entre com o GitHub.',
+    passwordNotSetGoogleGithub: 'Esta conta não tem senha. Entre com o Google ou o GitHub.',
+    userDeactivated: 'Esta conta está desativada. Peça a um administrador para ativá-la.',
+    registrationClosed:
+      'O cadastro está fechado nesta instância. Peça um convite a um administrador.',
+    emailTaken: 'Este endereço de e-mail já está em uso.',
+    invalidResetCode: 'O código de redefinição está incorreto ou expirou. Solicite um novo.',
+    oauthNotConfigured: 'O login com este provedor não está configurado nesta instância.',
+    oauthFailed:
+      'O provedor de login não confirmou sua conta. Verifique se o seu e-mail está confirmado lá e tente novamente.',
   },
   status: {
     logicalBackup: {
       inProgress: 'Em andamento',
       completed: 'Bem-sucedido',
       failed: 'Falhou',
-      deleted: 'Excluído',
       canceled: 'Cancelado',
     },
     physicalBackup: {
@@ -190,7 +255,10 @@ export const pt: typeof en = {
       offline: 'Offline',
     },
   },
-  intervals: {
+  schedules: {
+    hours: 'Horas',
+    minutes: 'Minutos',
+    timePeriod: 'AM ou PM',
     types: {
       hourly: 'A cada hora',
       daily: 'Diário',
@@ -207,22 +275,24 @@ export const pt: typeof en = {
       sat: 'Sáb',
       sun: 'Dom',
     },
-    periods: {
-      day: '1 dia',
-      week: '1 semana',
-      month: '1 mês',
-      threeMonths: '3 meses',
-      sixMonths: '6 meses',
-      year: '1 ano',
-      twoYears: '2 anos',
-      threeYears: '3 anos',
-      fourYears: '4 anos',
-      fiveYears: '5 anos',
-      forever: 'Para sempre',
+    weekday: 'Dia da semana',
+    dayOfMonth: 'Dia do mês',
+    cronExpression: 'Expressão cron (UTC)',
+    timeOfDay: 'Horário',
+    nextRun: 'Próxima execução: {{time}}',
+    invalidCron: 'Expressão cron inválida',
+    cronHelp: {
+      format: 'Formato cron: minuto hora dia mês dia-da-semana (UTC)',
+      examples: 'Exemplos:',
+      dailyAt2am: 'Todos os dias às 02:00 UTC',
+      every6Hours: 'A cada 6 horas',
+      mondaysAt3am: 'Toda segunda-feira às 03:00 UTC',
+      twiceAMonth: 'Nos dias 1 e 15 às 04:30 UTC',
     },
   },
   auditLogs: {
     title: 'Logs de auditoria',
+    open: 'Abrir',
     columns: {
       user: 'Usuário',
       message: 'Mensagem',
@@ -230,22 +300,21 @@ export const pt: typeof en = {
       created: 'Data',
     },
     systemUser: 'Sistema',
-    loadedOfTotal: 'Carregados: {{loaded}} de {{total}}',
     empty: 'Nenhum log de auditoria encontrado.',
     loadingMore: 'Carregando mais logs...',
-    allLoaded: 'Todos os logs foram carregados (total: {{count}})',
+    allLoaded: 'Todos os logs foram carregados',
   },
   settings: {
     title: 'Configurações do Databasus',
     externalRegistrations: {
       title: 'Permitir registros externos',
       description:
-        'Quando ativado, novos usuários podem criar uma conta no Databasus por conta própria. Quando desativado, só é possível se registrar por convite',
+        'Desativado por padrão. Quando ativado, qualquer pessoa pode criar uma conta na tela de login. Quando desativado, pessoas novas entram por links de convite criados pelos administradores dos espaços de trabalho.',
     },
     memberInvitations: {
       title: 'Permitir convites de membros',
       description:
-        'Quando ativado, os membros podem convidar novos usuários para o Databasus. Quando desativado, só os administradores podem convidar.',
+        'Quando ativado, administradores de espaços de trabalho que não administram a instância podem criar links de convite. Quando desativado, só os administradores da instância podem convidar pessoas novas.',
     },
     memberWorkspaceCreation: {
       title: 'Membros podem criar espaços de trabalho',
@@ -253,11 +322,17 @@ export const pt: typeof en = {
         'Quando ativado, os membros (usuários que não são administradores) podem criar novos espaços de trabalho. Quando desativado, só os administradores podem criá-los.',
     },
     twoFactorAuth: {
-      title: 'Ativar o login em duas etapas',
+      title: 'Exigir 2FA',
       description:
-        'Quando ativado, além da senha é preciso informar um código de seis dígitos enviado para o e-mail da conta. Não vale para o login pelo Google ou pelo GitHub.',
+        'Quando ativado, todo login com senha, inclusive o de administradores, também precisa passar pela 2FA.',
+      method: 'Segundo fator',
+      methods: {
+        email: 'Código por e-mail',
+        authenticatorApp: 'Aplicativo autenticador',
+      },
+      authenticatorAppExamples: 'Por exemplo, Google Authenticator, Microsoft Authenticator etc.',
       mailServerRequired:
-        'É preciso ter um servidor de e-mail. <docsLink>Configure o SMTP</docsLink> primeiro.',
+        'O código por e-mail precisa de um servidor de e-mail. <mailServerLink>Configure o SMTP</mailServerLink> primeiro.',
     },
     saving: 'Salvando...',
     saveChanges: 'Salvar alterações',
@@ -273,6 +348,8 @@ export const pt: typeof en = {
       docs: 'Veja como conectar um servidor de e-mail na <docsLink>documentação de SMTP</docsLink>.',
       sendTestEmail: 'Enviar e-mail de teste',
       testEmailSent: 'E-mail de teste enviado para {{email}}',
+      testEmailNotDelivered:
+        'O servidor de e-mail não aceitou o e-mail de teste para <email/>: <failureDetail/>',
     },
     healthcheck: {
       title: 'Verificação de disponibilidade',
@@ -287,6 +364,8 @@ export const pt: typeof en = {
       mysql: 'MySQL',
       mariadb: 'MariaDB',
       mongodb: 'MongoDB',
+      sqlite: 'SQLite',
+      files: 'Arquivos',
     },
     sslModes: {
       disable: 'Desativado',
@@ -308,6 +387,7 @@ export const pt: typeof en = {
     },
     card: {
       storage: 'Armazenamento: <storageName/>',
+      storageWithOthers: 'Armazenamento: <storageName/> e mais {{count}}',
       lastBackup: 'Último backup {{relativeTime}}',
       hasBackupError: 'Com erro de backup',
     },
@@ -321,6 +401,9 @@ export const pt: typeof en = {
       title: 'Adicionar banco de dados para backup',
       namePlaceholder: 'Meu banco favorito',
       creating: 'Criando o banco de dados...',
+      finishing: 'Concluindo a configuração do banco de dados...',
+      createdButNotFinished:
+        'O banco de dados foi criado, mas a configuração não foi concluída. Motivo: {{reason}}',
       complete: 'Concluir',
       backupType: {
         title: 'Escolha o tipo de backup',
@@ -342,10 +425,7 @@ export const pt: typeof en = {
       lastBackupError: {
         title: 'Erro no último backup',
         errorLabel: 'Erro:',
-        clearHint: 'Para limpar este erro, faça uma das opções:',
-        clearByTestingConnection:
-          '- teste a conexão pelo botão abaixo (mesmo que você já tenha alterado as configurações);',
-        clearByNextBackup: '- aguarde o próximo backup terminar sem erros;',
+        clearedByNextBackup: 'O erro desaparece após o próximo backup bem-sucedido.',
       },
       sections: {
         database: 'Configurações do banco de dados',
@@ -371,7 +451,6 @@ export const pt: typeof en = {
       replace: 'Substituir',
     },
     fields: {
-      databaseType: 'Tipo de banco de dados',
       version: 'Versão do {{engine}}',
       databaseName: 'Nome do BD',
       sslMode: 'Modo SSL',
@@ -382,6 +461,7 @@ export const pt: typeof en = {
       clientKey: 'Chave do cliente',
       serverCaCertificate: 'Certificado CA do servidor',
       includeSchemas: 'Incluir schemas',
+      includeTables: 'Incluir tabelas',
       excludeTables: 'Ignorar tabelas',
       excludeWholeTables: 'Ignorar tabelas inteiras',
       excludeTableData: 'Ignorar dados de tabelas',
@@ -404,6 +484,13 @@ export const pt: typeof en = {
       connectionStringParsed: 'Campos preenchidos a partir da string de conexão',
       connectionStringParsedWithoutPassword:
         'Campos preenchidos a partir da string de conexão. Digite a senha manualmente.',
+      connectionStringPaste: {
+        title: 'Cole a string de conexão do {{provider}}',
+        pasteFromClipboard: 'Colar da área de transferência',
+        orEnterManually: 'ou informe os dados manualmente',
+        neonHint: 'No console do Neon, clique em Connect e copie a string.',
+      },
+      connectionTestFailed: 'Não foi possível acessar o banco de dados: {{error}}',
       connectionTestPassed: {
         title: 'Conexão testada',
         description: 'Você já pode seguir para a próxima etapa',
@@ -422,6 +509,9 @@ export const pt: typeof en = {
       },
       cpuCountTooltip:
         'Quantos núcleos de CPU usar no backup e na restauração. Valores maiores podem acelerar essas operações, mas consomem mais recursos.',
+      includeTablesPlaceholder: 'Todas as tabelas (padrão)',
+      includeTablesTooltip:
+        "Somente estas tabelas e views entram no backup. Deixe vazio para fazer backup do banco inteiro. Os nomes precisam coincidir exatamente, incluindo maiúsculas e minúsculas; padrões não são aceitos. As tabelas listadas em 'Ignorar tabelas' ficam de fora. Procedures, funções e eventos continuam no backup para o banco inteiro. Uma view só é restaurada se as tabelas de base dela também estiverem na lista. Você pode colar uma lista separada por vírgulas ou quebras de linha.",
       excludeTablesPlaceholder: 'Nenhuma tabela ignorada',
       excludeTablesTooltip:
         'Nomes das tabelas que ficam fora do backup. Você pode colar uma lista separada por vírgulas ou quebras de linha.',
@@ -478,6 +568,84 @@ export const pt: typeof en = {
     show: {
       galeraDisableSkipped: 'Não desativar na restauração',
     },
+    sqlite: {
+      filePath: 'Arquivo do banco de dados',
+      filePathTooltip:
+        'O caminho absoluto do arquivo do banco de dados SQLite no servidor. O usuário SSH precisa conseguir lê-lo e, no modo WAL, também os arquivos -wal e -shm.',
+      hostTooltip:
+        'O servidor que guarda o arquivo do banco de dados. O Databasus entra por SSH e copia o arquivo com um programa próprio, então o servidor não precisa do sqlite3. Servidores Linux com amd64 e arm64 são suportados.',
+    },
+    files: {
+      hostTooltip:
+        'O servidor que guarda os arquivos. O Databasus entra por SSH e os lê via SFTP, então o servidor não precisa de nenhum programa extra.',
+      paths: {
+        label: 'Caminhos',
+        tooltip:
+          'Caminhos absolutos dos arquivos e pastas para backup. Uma pasta entra no backup com todo o conteúdo. Você pode colar vários caminhos, um por linha.',
+        add: 'Adicionar caminho',
+        remove: 'Remover o caminho {{number}}',
+        rowLabel: 'Caminho {{number}}',
+        mustBeAbsolute: 'O caminho deve ser absoluto e começar com /',
+      },
+      patterns: {
+        label: 'Excluir',
+        placeholder: 'node_modules, *.log, /srv/app/cache',
+        common: {
+          nodeModules: 'Dependências JavaScript, reinstaladas pelo npm',
+          git: 'Histórico do repositório Git',
+          log: 'Arquivos de log',
+          cache: 'Caches de aplicativos',
+          tmp: 'Arquivos temporários',
+          pycache: 'Arquivos Python compilados',
+        },
+        help: {
+          open: 'Como funcionam os padrões de exclusão',
+          title: 'Padrões de exclusão',
+          name: 'Um nome sem barra corresponde a um arquivo ou pasta com esse nome em qualquer lugar: node_modules, *.log. Um * substitui quaisquer caracteres, e um ? substitui um.',
+          wholePath:
+            'Um padrão que começa com / corresponde a um caminho completo: /srv/app/cache.',
+          anySegments:
+            'Em um caminho completo, ** corresponde a qualquer número de pastas: /srv/**/cache.',
+          caseSensitive:
+            'Os padrões diferenciam maiúsculas de minúsculas. Uma pasta excluída fica de fora com todo o conteúdo.',
+        },
+        problems: {
+          tooLong: 'O padrão tem mais de 1024 bytes',
+          controlCharacter: 'O padrão contém um caractere de controle',
+          reservedCharacter: 'Os caracteres [ e \\ não são aceitos em padrões',
+          relativeWithSlash:
+            'Um padrão com barra deve começar com /. Escreva {{name}} para excluir esse nome em qualquer lugar, ou um caminho completo como {{wholePath}}',
+          anySegmentsInName: '** só funciona em um caminho completo que começa com /',
+          anySegmentsNotWhole: '** deve ocupar um trecho inteiro do caminho, como /srv/**/cache',
+        },
+      },
+      scan: {
+        title: 'Contagem de arquivos',
+        running: 'Contando arquivos...',
+        stop: 'Parar',
+        scanAgain: 'Contar de novo',
+        stopped: 'A contagem foi interrompida, então estes números estão incompletos.',
+        failed: 'A contagem falhou',
+        labels: {
+          files: 'Arquivos',
+          size: 'Tamanho',
+          reading: 'Lendo',
+        },
+        result: {
+          toBackUp: 'No backup',
+          files: 'Arquivos',
+          excluded: 'Excluído',
+          excludedFiles: 'Arquivos excluídos',
+          excludedFolders: 'Pastas excluídas',
+          unmatchedPatterns:
+            'Estes padrões não correspondem a nada. Verifique se há erros de digitação:',
+          unreadableTitle: 'Sem acesso de leitura: {{count}}',
+          unreadableHint:
+            'O backup vai falhar nestes itens. Dê permissão de leitura ao usuário SSH ou exclua-os.',
+          excludeUnreadable: 'Excluí-los',
+        },
+      },
+    },
     sshTunnel: {
       authTypes: {
         password: 'Senha',
@@ -510,6 +678,50 @@ export const pt: typeof en = {
       addTitle: 'Adicionar canal de notificação',
       notifyTo: 'Notificar em',
       empty: 'Nenhum canal de notificação configurado',
+    },
+    slotWalLimit: {
+      title: 'Limite as alterações que o servidor guarda para o Databasus',
+      explanation:
+        'O Databasus lê as alterações do seu banco de dados por meio de um slot de replicação. Ele funciona como uma fila: o PostgreSQL guarda cada alteração em disco como arquivos WAL até que o Databasus a leia. Se o Databasus ficar parado por muito tempo, a fila cresce até encher o disco, e o banco de dados para.',
+      checking: 'Verificando o servidor...',
+      checkFailed:
+        'O Databasus não conseguiu verificar o servidor. Corrija a causa e use Verificar novamente: {{reason}}',
+      limitAlreadySet: 'Este servidor agora tem um limite. Use Verificar novamente.',
+      recommendation:
+        'Recomendamos um limite de {{size}}: um quarto do tamanho dos seus bancos de dados, no mínimo 10 GB. Se acumular mais, o PostgreSQL apaga os arquivos mais antigos em vez de encher o disco. O backup que precisava deles falha, e o próximo começa com um backup completo.',
+      replicaWarning:
+        'Este limite vale para todos os slots de replicação deste servidor. Uma réplica que ficar mais de {{size}} para trás perde a conexão e precisa ser recriada.',
+      replicaAboveLimit:
+        'Uma réplica deste servidor já está mais de {{size}} para trás, e este limite a desconectaria. Verifique a réplica primeiro.',
+      or: 'ou',
+      platformLabel: 'Onde o PostgreSQL é executado?',
+      platforms: {
+        singleServer: 'PostgreSQL comum',
+        cloudProvider: 'Provedor de nuvem',
+      },
+      instructions: {
+        runManually:
+          'Execute estes comandos manualmente como superusuário e depois use Verificar novamente.',
+        setByDatabasus:
+          'O Databasus executará estes comandos no servidor. Não é preciso reiniciar.',
+        runAsSuperuser:
+          'Execute estes comandos como superusuário e depois use Verificar novamente.',
+        patroni:
+          'Execute isto em qualquer nó do Patroni e depois use Verificar novamente. O Patroni aplica a configuração a todos os nós, então ela permanece após uma troca de primário.',
+        cloudNativePg:
+          'Adicione o parâmetro ao seu recurso Cluster e aplique-o, depois use Verificar novamente. O CloudNativePG o aplica a todas as instâncias.',
+        cloudProvider:
+          'Defina <code>max_slot_wal_keep_size</code> como <code>{{value}}</code> nos parâmetros do servidor do seu provedor, por exemplo no grupo de parâmetros do Amazon RDS, e depois use Verificar novamente.',
+      },
+      stillMissing: 'O servidor ainda não tem limite.',
+      setLimit: 'Definir limite de {{size}}',
+      checkAgain: 'Verificar novamente',
+      formNotice: 'O servidor não tem um limite para as alterações que guarda para o Databasus.',
+      howToSet: 'Como definir o limite',
+      settingsNotice:
+        'Os backups continuam funcionando, mas este servidor precisa limitar as alterações que guarda para o Databasus antes que o banco de dados possa ser alterado.',
+      viewerHint:
+        'Os backups continuam funcionando. Um editor precisa limitar as alterações que este servidor guarda para o Databasus antes que o banco de dados possa ser alterado.',
     },
     readOnlyUser: {
       dialogTitle: 'Criar usuário somente leitura',
@@ -565,16 +777,16 @@ export const pt: typeof en = {
       selectWorkspace: 'Selecione o espaço de trabalho',
       storage: {
         title: 'Armazenamento',
-        transferExisting: 'Transferir com o armazenamento atual',
+        transferExisting: 'Transferir com os armazenamentos atuais',
         selectFromTarget: 'Selecionar um armazenamento do espaço de trabalho de destino',
         blocked:
-          'Bancos de dados que usam este armazenamento: {{count}}. A transferência está bloqueada porque outros bancos de dados dependem dele.',
+          'Outros bancos de dados fazem backup em um destes armazenamentos, então eles não podem ser transferidos com este banco de dados.',
         canTransfer: 'O armazenamento pode ser transferido',
         selectPlaceholder: 'Selecione o armazenamento',
         createNew: 'Criar armazenamento',
         addTitle: 'Adicionar armazenamento',
         description:
-          'Armazenamento é o lugar onde os backups ficam guardados (disco local, S3, Google Drive, etc.)',
+          'Armazenamento é o lugar onde os backups ficam guardados (disco local, S3, etc.)',
       },
       notifiers: {
         title: 'Canais de notificação (opcional)',
@@ -623,6 +835,69 @@ export const pt: typeof en = {
             'Falta o nome do banco de dados na string de conexão. Use dbname=database',
           parseFailed: 'Não foi possível interpretar a string de conexão libpq',
         },
+      },
+    },
+    sqliteConnectionErrors: {
+      connectionFailed: {
+        step: 'Não foi possível conectar ao servidor SSH',
+        hint: 'Confira o host e a porta SSH e se o servidor aceita conexões do Databasus.',
+      },
+      badCredentials: {
+        step: 'O servidor SSH recusou o login',
+        hint: 'Confira o usuário SSH e a senha ou a chave privada dele.',
+      },
+      hostPlatformUnsupported: {
+        step: 'A plataforma do servidor não é suportada',
+        hint: 'O Databasus só faz backup de SQLite em servidores Linux com processadores amd64 ou arm64.',
+      },
+      readerNotStarted: {
+        step: 'O Databasus não conseguiu executar o leitor no servidor',
+        hint: 'O Databasus coloca um pequeno programa no diretório home do usuário SSH e o executa de lá. Confira se o diretório aceita gravação e não está montado com noexec.',
+      },
+      fileNotFound: {
+        step: 'O arquivo do banco de dados não foi encontrado',
+        hint: 'Confira o caminho. Ele precisa ser absoluto e apontar para o próprio arquivo do banco de dados.',
+      },
+      fileNotReadable: {
+        step: 'O usuário SSH não consegue ler o arquivo do banco de dados',
+        hint: 'Dê ao usuário SSH permissão de leitura no arquivo ou entre com o usuário da aplicação dona dele.',
+      },
+      walShmNotAccessible: {
+        step: 'O usuário SSH não consegue ler o arquivo -wal ou -shm',
+        hint: 'O banco de dados está no modo WAL, então para lê-lo também é preciso permissão de leitura nos arquivos -wal e -shm. Entre com o usuário da aplicação ou ative o bit setgid no diretório do banco para que esses arquivos recebam o grupo dele.',
+      },
+      notSqliteDatabase: {
+        step: 'O arquivo não é um banco de dados SQLite',
+        hint: 'Confira se o caminho aponta para um arquivo de banco de dados SQLite 3, e não para um backup, um journal ou outro arquivo.',
+      },
+    },
+    filesConnectionErrors: {
+      connectionFailed: {
+        step: 'Não foi possível conectar ao servidor SSH',
+        hint: 'Verifique o host e a porta SSH, e se o servidor aceita conexões do Databasus.',
+      },
+      badCredentials: {
+        step: 'O servidor SSH recusou o login',
+        hint: 'Verifique o usuário SSH e a senha ou chave privada dele.',
+      },
+      sftpUnavailable: {
+        step: 'O servidor não oferece SFTP',
+        hint: 'Ative o subsistema SFTP do servidor SSH, por exemplo a linha Subsystem sftp do sshd_config.',
+      },
+      fileNotFound: {
+        step: 'Um caminho não foi encontrado',
+        hint: 'Verifique se cada caminho é absoluto e existe no servidor.',
+      },
+      fileNotReadable: {
+        step: 'O usuário SSH não consegue ler um caminho',
+        hint: 'Dê ao usuário SSH permissão de leitura no caminho, ou entre com um usuário que a tenha.',
+      },
+    },
+    logicalConnectionErrors: {
+      documentdbCollections: {
+        title: 'Use MongoDB para este banco de dados',
+        summary:
+          'Este banco de dados usa o DocumentDB, que guarda coleções do MongoDB dentro do PostgreSQL. Um backup do PostgreSQL não consegue restaurar essas coleções, então adicione o banco de dados ao Databasus como MongoDB, usando o endereço do gateway compatível com MongoDB que fica na frente dele.',
       },
     },
     physicalConnectionErrors: {
@@ -698,6 +973,11 @@ export const pt: typeof en = {
         summary:
           'Este cluster tem tablespaces fora de pg_default / pg_global, e os backups físicos não conseguem transmiti-los. Remova os tablespaces personalizados ou mude este banco de dados para backups lógicos.',
       },
+      physicalReplicationUnsupported: {
+        title: 'O Neon só suporta backups lógicos',
+        summary:
+          'O Neon não aceita conexões de replicação física, então este banco de dados não pode ter backup físico. Adicione-o novamente com o tipo de backup Lógico.',
+      },
       systemIdentifierMismatch: {
         title: 'Este é outro cluster',
         summary:
@@ -762,7 +1042,7 @@ export const pt: typeof en = {
       notifyWhenUnavailable: 'Notificar quando indisponível',
       checkIntervalMinutes: 'Intervalo de verificação (minutos)',
       attemptsBeforeDown: 'Falhas até marcar indisponível',
-      storeAttemptsDays: 'Guardar histórico (dias)',
+      attemptRetentionDays: 'Guardar histórico (dias)',
       tooltips: {
         enable: 'Ativa ou desativa a verificação de disponibilidade deste banco de dados',
         notifyWhenUnavailable: 'Envia notificações quando o banco de dados fica indisponível',
@@ -770,9 +1050,11 @@ export const pt: typeof en = {
           'Com que frequência verificar a disponibilidade do banco de dados (em minutos)',
         attemptsBeforeDown:
           'Quantas tentativas com falha são necessárias para o banco de dados ser considerado indisponível',
-        storeAttemptsDays:
+        attemptRetentionDays:
           'Por quantos dias guardar o histórico de verificações de disponibilidade',
       },
+      neonConfirmationDescription:
+        'Este banco de dados roda no Neon. O Neon suspende a computação quando ninguém está conectado e não a cobra enquanto ela está suspensa. Uma verificação por minuto mantém o banco de dados ativo, então a computação é cobrada o dia inteiro e sua fatura do Neon pode aumentar.',
     },
   },
   workspaces: {
@@ -791,7 +1073,7 @@ export const pt: typeof en = {
       submit: 'Criar espaço de trabalho',
       defaultName: 'Meu espaço de trabalho',
       description:
-        'O espaço de trabalho é onde você agrupa:<lineBreak/>- seus bancos de dados;<lineBreak/>- armazenamentos (disco local, S3, Google Drive, etc.);<lineBreak/>- canais de notificação (e-mail, Slack, Telegram, etc.);<lineBreak/>- controle de acesso (se você trabalha em equipe).',
+        'O espaço de trabalho é onde você agrupa:<lineBreak/>- seus bancos de dados;<lineBreak/>- armazenamentos (disco local, S3, etc.);<lineBreak/>- canais de notificação (e-mail, Slack, Telegram, etc.);<lineBreak/>- controle de acesso (se você trabalha em equipe).',
       nameRequired: 'Digite o nome do espaço de trabalho',
       created: 'Espaço de trabalho criado',
       permissionDenied: {
@@ -801,6 +1083,8 @@ export const pt: typeof en = {
       },
     },
     settings: {
+      databasusBackupInUse:
+        'Os armazenamentos deste workspace recebem todos os backups do Databasus. Peça antes ao administrador do servidor que desative os backups do Databasus neles ou que adicione um armazenamento fora deste workspace.',
       title: 'Configurações do espaço de trabalho',
       readOnly: 'Você não tem permissão para alterar estas configurações',
       nameRequired: 'O nome do espaço de trabalho é obrigatório',
@@ -839,22 +1123,20 @@ export const pt: typeof en = {
         role: 'Papel',
         joined: 'Entrou em',
         actions: 'Ações',
-        email: 'Endereço de e-mail',
-        emailPlaceholder: 'Digite o endereço de e-mail',
+        user: 'Usuário',
+        userPlaceholder: 'user@company.com',
       },
       add: {
-        button: 'Adicionar membro',
+        button: 'Adicionar',
+        mode: 'Forma de adicionar',
+        existingUser: 'Usuário existente',
+        invite: 'Convidar',
         title: 'Adicionar membro',
         submit: 'Adicionar membro',
         emailRequired: 'O e-mail é obrigatório',
-        hint: 'Se o usuário já tiver conta, ele será adicionado diretamente. Caso contrário, receberá um convite.',
+        hint: 'Adicione um usuário que já tenha uma conta nesta instância.',
+        inviteInstead: 'Nenhum usuário encontrado. <inviteLink>Convidar por link</inviteLink>',
         added: 'Membro adicionado',
-      },
-      invited: {
-        title: 'Usuário convidado',
-        sentTo: 'Convite enviado para {{email}}',
-        description:
-          'O usuário ainda não está no sistema, mas já foi convidado para o espaço de trabalho. Quando ele se registrar com esse e-mail, vai se tornar membro do espaço de trabalho automaticamente.',
       },
       roleChanged: 'Papel do membro atualizado',
       remove: {
@@ -862,6 +1144,37 @@ export const pt: typeof en = {
         title: 'Remover membro',
         question: 'Tem certeza de que deseja remover "{{email}}" deste espaço de trabalho?',
         removed: 'Membro "{{email}}" removido',
+      },
+      invitations: {
+        mark: 'Convite',
+        expires: 'Expira {{time}}',
+        revoke: {
+          title: 'Revogar convite',
+          question: 'Revogar o convite de "{{name}}"? O link deixará de funcionar.',
+          confirm: 'Revogar',
+          tooltip: 'Revogar convite',
+          revoked: 'Convite revogado',
+        },
+        dialog: {
+          hint: 'Crie um link de uso único para uma pessoa que ainda não tem conta.',
+          name: 'Nome temporário',
+          namePlaceholder: 'João',
+          nameRequired: 'Informe um nome',
+          nameHint: 'Aparece na lista de membros até a pessoa se cadastrar com o próprio nome.',
+          sendEmail: 'Enviar o convite por e-mail',
+          recipient: 'Destinatário',
+          emailHint: 'A pessoa pode se cadastrar com qualquer e-mail.',
+          submit: 'Criar link',
+        },
+        created: {
+          title: 'Link de convite',
+          shownOnce:
+            'Copie o link agora: ele aparece só uma vez. Ele serve para um cadastro em até 3 dias.',
+          link: 'Link de convite',
+          emailSent: 'O convite foi enviado para {{email}}.',
+          emailFailed: 'Não foi possível enviar o e-mail. Envie o link você mesmo.',
+          copyFailed: 'Não foi possível copiar o link. Selecione e copie manualmente.',
+        },
       },
     },
     transferOwnership: {
@@ -897,6 +1210,7 @@ export const pt: typeof en = {
       newPassword: 'Nova senha',
     },
     validation: {
+      emailInvalid: 'Insira um endereço de e-mail válido',
       nameRequired: 'O nome é obrigatório',
       emailRequired: 'O e-mail é obrigatório',
       passwordTooShort: 'A senha precisa ter pelo menos {{minLength}} caracteres',
@@ -914,7 +1228,12 @@ export const pt: typeof en = {
       title: 'Entrar',
       submit: 'Entrar',
       noAccount: 'Não tem uma conta? <signUpLink>Crie uma</signUpLink>',
+      emailNotFound:
+        'Nenhuma conta foi encontrada com este e-mail. Verifique-o ou <docsLink>veja como encontrar sua conta</docsLink>.',
       forgotPassword: 'Esqueceu a senha?',
+      setPassword: 'Definir uma senha',
+      passwordRecoveryHint: 'Use a recuperação de senha para definir uma.',
+      contactAdministratorHint: 'Entre em contato com o administrador para recuperar o acesso.',
     },
     signInCode: {
       title: 'Digite o código',
@@ -926,6 +1245,28 @@ export const pt: typeof en = {
       backToSignIn: 'Voltar para o login',
       invalidCode: 'O código tem 6 dígitos',
       codeResent: 'Enviamos um novo código. O anterior não funciona mais.',
+    },
+    signInAuthenticatorCode: {
+      title: 'Digite o código do aplicativo',
+      description:
+        'Abra seu aplicativo autenticador e digite o código de seis dígitos do Databasus.',
+      recoveryDescription:
+        'Digite um dos códigos de recuperação que você salvou ao conectar o aplicativo.',
+      submit: 'Entrar',
+      backToSignIn: 'Voltar para o login',
+    },
+    signInAuthenticatorSetup: {
+      title: 'Conecte um aplicativo autenticador',
+      description:
+        'Esta instância exige um aplicativo autenticador para entrar. Conecte um agora para continuar.',
+      submit: 'Confirmar',
+      backToSignIn: 'Voltar para o login',
+    },
+    invitation: {
+      title: 'Entrar no espaço de trabalho {{workspaceName}}',
+      notFound: 'Convite não encontrado ou expirado',
+      askForNewLink: 'Peça um novo link à pessoa que convidou você.',
+      toSignIn: 'Ir para o login',
     },
     signUp: {
       title: 'Criar conta',
@@ -962,7 +1303,27 @@ export const pt: typeof en = {
       saveChanges: 'Salvar alterações',
       noChanges: 'Não há alterações para salvar',
       updated: 'Perfil atualizado',
-      logout: 'Sair',
+      signOut: 'Sair',
+      devices: {
+        title: 'Dispositivos',
+        thisDevice: 'Este dispositivo',
+        signedInAt: 'Entrou em {{date}}',
+        activeNow: 'Ativo agora',
+        activeAgo: 'Ativo {{relativeTime}}',
+        signOutEverywhere: 'Sair de todos os dispositivos',
+        signOutEverywhereTitle: 'Sair de todos os dispositivos?',
+        signOutEverywhereDescription:
+          'Você precisará entrar novamente em cada dispositivo, incluindo este.',
+        kind: {
+          iphone: 'iPhone',
+          ipad: 'iPad',
+          android: 'Android',
+          windows: 'Windows',
+          macos: 'macOS',
+          linux: 'Linux',
+          other: 'Outro dispositivo',
+        },
+      },
       changePassword: {
         title: 'Alterar senha',
         newPasswordPlaceholder: 'Digite a nova senha',
@@ -971,12 +1332,41 @@ export const pt: typeof en = {
         passwordsDoNotMatch: 'As novas senhas não coincidem',
         changing: 'Alterando a senha...',
         submit: 'Alterar senha',
-        signedInWithNewPassword: 'Você entrou com a nova senha',
+        signInRequired: 'Senha alterada. Entre novamente com sua nova senha.',
+      },
+      authenticatorApp: {
+        title: 'Autenticação em dois fatores (2FA)',
+        description:
+          'Com um aplicativo conectado, o login com senha pede um código do aplicativo em vez de um código por e-mail.',
+        notConnected: 'Nenhum aplicativo autenticador conectado.',
+        connectedAt: 'Conectado: {{time}}.',
+        recoveryCodesLeft: 'Códigos de recuperação não usados: {{count}}.',
+        connect: 'Conectar aplicativo',
+        replace: 'Substituir aplicativo',
+        regenerate: 'Gerar novos códigos de recuperação',
+        disconnect: 'Desconectar aplicativo',
+        requiredByInstance:
+          'Esta instância exige um aplicativo autenticador, então você pode substituir o aplicativo, mas não desconectá-lo.',
+        currentCode:
+          'Para continuar, digite um código atual do seu aplicativo ou um código de recuperação não usado.',
+        connectTitle: 'Conectar um aplicativo autenticador',
+        replaceTitle: 'Substituir o aplicativo autenticador',
+        replaceDescription:
+          'Depois que você confirmar, o aplicativo antigo e os códigos de recuperação antigos param de funcionar.',
+        regenerateTitle: 'Novos códigos de recuperação',
+        regenerateDescription: 'Os códigos de recuperação anteriores param de funcionar.',
+        disconnectTitle: 'Desconectar o aplicativo autenticador',
+        disconnectDescription:
+          'O login com senha não vai mais pedir um código do aplicativo, e os códigos de recuperação param de funcionar.',
+        confirm: 'Confirmar',
+        done: 'Concluir',
+        connected: 'Aplicativo autenticador conectado',
+        disconnected: 'Aplicativo autenticador desconectado',
       },
     },
     list: {
       title: 'Usuários do Databasus',
-      loadedOfTotal: 'Usuários: {{loaded}} de {{total}}',
+      loaded: 'Usuários carregados: {{count}}',
       searchPlaceholder: 'Buscar por e-mail ou nome...',
       empty: 'Nenhum usuário encontrado.',
       allLoaded: 'Todos os usuários foram carregados (total: {{count}})',
@@ -985,7 +1375,14 @@ export const pt: typeof en = {
         systemRole: 'Papel no sistema',
         isActive: 'Ativo?',
         created: 'Criado em',
+        authenticatorApp: 'Aplicativo autenticador',
       },
+      authenticatorAppConnected: 'Conectado',
+      authenticatorAppNotConnected: 'Não conectado',
+      resetAuthenticatorApp: 'Redefinir aplicativo',
+      resetAuthenticatorAppConfirmation:
+        'Redefinir o aplicativo autenticador de {{email}}? Os códigos de recuperação dessa pessoa param de funcionar. Se a instância exigir um aplicativo, ela conecta um novo no próximo login.',
+      authenticatorAppReset: 'Aplicativo autenticador redefinido',
       roleLabel: 'Papel:',
       activeLabel: 'Ativo:',
       viewAuditLogs: 'Ver logs de auditoria',
@@ -1000,6 +1397,7 @@ export const pt: typeof en = {
   },
   verification: {
     triggers: {
+      afterBackup: 'Após o backup',
       manual: 'Manual',
       scheduled: 'Agendada',
     },
@@ -1015,18 +1413,8 @@ export const pt: typeof en = {
       afterBackup: 'Após o backup',
       afterBackupHint:
         'Roda automaticamente após cada backup bem-sucedido. Se houver verificações pendentes na fila, elas são canceladas para que a fila não cresça sem parar quando os backups forem mais rápidos que as verificações.',
-      weekday: 'Dia da semana da verificação',
-      dayOfMonth: 'Dia do mês da verificação',
-      timeOfDay: 'Horário da verificação',
-      cron: {
-        expression: 'Expressão cron (UTC)',
-        format: 'Formato cron: minuto hora dia mês dia-da-semana (UTC)',
-        examples: 'Exemplos:',
-        exampleEverySunday: '- {{expression}} — todo domingo às 04:00 UTC',
-        exampleEverySixHours: '- {{expression}} — a cada 6 horas',
-        nextRun: 'Próxima execução: {{dateTime}}<lineBreak/>({{relativeTime}})',
-        invalid: 'Expressão cron inválida',
-      },
+      afterBackupKinds: 'Tipos de backup',
+      afterBackupKindsRequired: 'Escolha pelo menos um tipo de backup',
       notifications: 'Notificações',
       noNotifications: 'Nenhuma',
     },
@@ -1041,10 +1429,19 @@ export const pt: typeof en = {
       attempt: 'tentativa {{attempt}}',
       restoreDuration: 'restauração: {{duration}}',
       durationTooltip: 'Tempo de restauração + verificação informado pelo agente.',
+      walRange: 'Intervalo de WAL',
+      restoredTo: 'Restaurado para {{time}}',
+      databaseCount: 'Bancos de dados: {{count}}',
+      checksums: {
+        verified: 'Checksums de dados verificados',
+        disabledOnSource:
+          'Os checksums de dados estão desativados na origem e não foram verificados',
+      },
       fields: {
         createdAt: 'Criada em',
         trigger: 'Execução',
         duration: 'Duração',
+        restoredCluster: 'Cluster restaurado',
         actions: 'Ações',
       },
       actions: {
@@ -1053,8 +1450,15 @@ export const pt: typeof en = {
       },
       details: {
         title: 'Detalhes da verificação de restauração',
-        loadFailed: 'Não foi possível carregar os detalhes da verificação de restauração.',
         cancellationReason: 'Motivo do cancelamento',
+        diagnostic: {
+          title: 'Detalhes do erro',
+          truncated: 'Parte do conteúdo foi omitida no meio para respeitar o limite de 64 KB.',
+          unavailable: 'Nenhum diagnóstico detalhado foi salvo para esta verificação.',
+          copied: 'Diagnóstico copiado',
+          copyFailed:
+            'Não foi possível copiar o diagnóstico. Selecione e copie o texto manualmente.',
+        },
         failure: 'Falha',
         sections: {
           status: 'Status',
@@ -1071,6 +1475,9 @@ export const pt: typeof en = {
           schemas: 'Schemas',
           tables: 'Tabelas',
           pgRestoreExitCode: 'Código de saída do pg_restore',
+          restoredToAt: 'Restaurado para',
+          databases: 'Bancos de dados',
+          checksums: 'Checksums de dados',
         },
         tableStats: {
           title: 'Linhas por tabela',
@@ -1092,7 +1499,7 @@ export const pt: typeof en = {
       },
       capacity: {
         cpu: '{{count}} CPU',
-        ram: '{{count}} GB de RAM',
+        ram: '{{size}} de RAM',
         disk: '{{count}} GB de disco',
         jobs: 'trabalhos: {{count}}',
         notReported: 'ainda não informada',
@@ -1185,7 +1592,6 @@ export const pt: typeof en = {
       hasSendError: 'Com erro de envio',
     },
     create: {
-      title: 'Adicionar canal de notificação',
       namePlaceholder: 'Meu chat',
     },
     config: {
@@ -1200,11 +1606,11 @@ export const pt: typeof en = {
         clearByNextNotification: '- aguarde a próxima notificação ser enviada sem erros;',
       },
       removeConfirmation: 'Remover este canal de notificação? Esta ação não pode ser desfeita.',
-      removeBlockedByDatabases:
-        'Este canal de notificação está em uso em alguns bancos de dados. Remova-o desses bancos de dados primeiro.',
     },
+    secretKeptPlaceholder: 'Salvo - deixe em branco para manter',
     testNotification: {
       send: 'Enviar notificação de teste',
+      notDelivered: 'A mensagem de teste não foi entregue: {{error}}',
       sent: {
         title: 'Notificação de teste enviada!',
         description: 'A notificação de teste foi enviada com sucesso',
@@ -1228,6 +1634,11 @@ export const pt: typeof en = {
       skipTls: 'Não verificar TLS',
     },
     email: {
+      validation: {
+        targetEmail: 'Informe um endereço de e-mail válido',
+        smtpHost: 'Informe um servidor SMTP',
+        smtpPort: 'Informe uma porta de 1 a 65535',
+      },
       targetEmail: 'E-mail de destino',
       targetEmailTooltip: 'O e-mail em que você quer receber as mensagens',
       smtpHost: 'Host SMTP',
@@ -1294,9 +1705,12 @@ export const pt: typeof en = {
       customHeaders: 'Cabeçalhos personalizados',
       customHeadersTooltip:
         'Adicione cabeçalhos HTTP personalizados à requisição do webhook (por exemplo, Authorization, X-API-Key)',
-      savedHeadersHidden: '*Os cabeçalhos salvos ficam ocultos por segurança',
+      savedHeadersHidden:
+        '*Os valores dos cabeçalhos salvos ficam ocultos. Deixe um valor em branco para mantê-lo',
       headers: 'Cabeçalhos',
       headerNamePlaceholder: 'Nome do cabeçalho',
+      headerNameInvalid:
+        "Use apenas letras latinas, dígitos e os caracteres !#$%&'*+-.^_`|~. Espaços não são permitidos.",
       headerValuePlaceholder: 'Valor do cabeçalho',
       addHeader: 'Adicionar cabeçalho',
       hiddenHeaderValue: '(oculto)',
@@ -1335,8 +1749,6 @@ export const pt: typeof en = {
       powerAutomateUrlLabel: 'URL do Power Automate:',
       powerAutomateUrlTooltip:
         'Endpoint HTTP do seu fluxo do Power Automate (gatilho When an HTTP request is received)',
-      showFullUrl: 'Mostrar',
-      hideFullUrl: 'Ocultar',
     },
     mattermost: {
       howToConnect: 'Como conectar o Mattermost?',
@@ -1374,6 +1786,29 @@ export const pt: typeof en = {
     },
   },
   backups: {
+    cleanup: {
+      pending: 'Excluindo arquivos antigos. Arquivos restantes: {{count}}.',
+      retrying: 'A exclusão será tentada novamente para arquivos: {{count}}.',
+      retryStatus: 'Atualizar status',
+    },
+    storageSwitch: {
+      warning:
+        'A troca de armazenamento remove imediatamente o histórico de backups anterior e ativa o novo armazenamento. Os arquivos antigos são excluídos em segundo plano. Um armazenamento inacessível atrasa a limpeza. Excluir explicitamente o armazenamento anterior interrompe a limpeza automática; os arquivos restantes precisam ser removidos manualmente. Novos backups físicos começam com um FULL.',
+    },
+    storageRemoval: {
+      backupsDeleted:
+        'As cópias dos backups nos armazenamentos removidos serão excluídas. A sincronização não terminou, então os backups que existem apenas nesses armazenamentos serão excluídos por completo. Backups a excluir: {{count}}.',
+      copiesDeleted:
+        'As cópias dos backups nos armazenamentos removidos serão excluídas. Todos os backups continuam nos demais armazenamentos.',
+      physicalLosses:
+        'As cópias dos backups e do WAL nos armazenamentos removidos serão excluídas. A sincronização não terminou, então o que existe apenas nesses armazenamentos será excluído por completo.',
+      fullBackupsDeleted: 'Backups completos a excluir: {{count}}.',
+      incrementalBackupsDeleted: 'Backups incrementais a excluir: {{count}}.',
+      walSegmentsDeleted: 'Segmentos de WAL a excluir: {{count}}.',
+      lostWalPeriods: 'Períodos de WAL perdido, do mais recente ao mais antigo:',
+      walPeriod: '{{from}} - {{to}}',
+      confirm: 'Remover armazenamentos e salvar',
+    },
     encryption: {
       none: 'Nenhuma',
       encrypted: 'Ativada',
@@ -1383,6 +1818,12 @@ export const pt: typeof en = {
       encrypted: 'Criptografar os arquivos de backup',
     },
     list: {
+      copies: {
+        stored: 'Salvo em {{storage}}',
+        pending: 'Aguardando cópia para {{storage}}',
+        failing: 'A cópia para {{storage}} falha e é repetida',
+      },
+      totalUsage: 'Uso total: {{size}}',
       title: 'Backups',
       scheduledBackupsDisabled:
         'Os backups agendados estão desativados (você pode reativá-los na configuração de backup)',
@@ -1404,6 +1845,7 @@ export const pt: typeof en = {
       },
     },
     filters: {
+      toggle: 'Filtros',
       allTypes: 'Todos os tipos',
       allStatuses: 'Todos os status',
       before: 'Antes de',
@@ -1411,33 +1853,24 @@ export const pt: typeof en = {
     config: {
       backupsEnabled: 'Backups ativados',
       storage: 'Armazenamento',
-      selectStorage: 'Selecione o armazenamento',
       createNewStorage: 'Criar armazenamento',
       addStorageTitle: 'Adicionar armazenamento',
+      storageList: 'Armazenamentos',
+      addStorage: 'Adicionar armazenamento',
+      primaryStorage: 'Principal',
+      moveStorageUp: 'Mover {{storage}} para cima',
+      moveStorageDown: 'Mover {{storage}} para baixo',
+      removeStorage: 'Remover {{storage}}',
+      unknownStorage: 'Armazenamento desconhecido',
+      noStorages: 'Nenhum armazenamento',
+      syncSummary: 'Copiados {{stored}} de {{total}}',
+      syncFailing: 'Cópias com falha: {{count}}',
+      retrySyncStatus: 'Atualizar status',
       storageDescription:
-        'Armazenamento é o lugar onde os backups ficam guardados (disco local, S3, Google Drive, etc.)',
-      storageChangeWarning:
-        'Se você trocar o armazenamento, todos os backups guardados nele serão excluídos.',
-      storageChangeAcknowledge: 'Entendi',
+        'Armazenamento é o lugar onde os backups ficam guardados (disco local, S3, etc.)',
       encryption: 'Criptografia',
       notifications: 'Notificações',
       noNotifications: 'Nenhuma',
-      schedule: {
-        weekday: 'Dia da semana',
-        dayOfMonth: 'Dia do mês',
-        cronExpression: 'Expressão cron (UTC)',
-        timeOfDay: 'Horário',
-        nextRun: 'Próxima execução: {{time}}',
-        invalidCron: 'Expressão cron inválida',
-        cronHelp: {
-          format: 'Formato cron: minuto hora dia mês dia-da-semana (UTC)',
-          examples: 'Exemplos:',
-          dailyAt2am: 'Todos os dias às 02:00 UTC',
-          every6Hours: 'A cada 6 horas',
-          mondaysAt3am: 'Toda segunda-feira às 03:00 UTC',
-          twiceAMonth: 'Nos dias 1 e 15 às 04:30 UTC',
-        },
-      },
       gfs: {
         hourly: 'Por hora: {{count}}',
         daily: 'Diários: {{count}}',
@@ -1448,8 +1881,21 @@ export const pt: typeof en = {
       },
     },
     logical: {
+      retentionPeriods: {
+        day: '1 dia',
+        week: '1 semana',
+        month: '1 mês',
+        threeMonths: '3 meses',
+        sixMonths: '6 meses',
+        year: '1 ano',
+        twoYears: '2 anos',
+        threeYears: '3 anos',
+        fourYears: '4 anos',
+        fiveYears: '5 anos',
+        forever: 'Para sempre',
+      },
       retentionPolicyTypes: {
-        gfs: 'GFS (manter os últimos N backups por hora, diários, semanais, mensais e anuais)',
+        gfs: 'GFS (retenção por períodos do calendário)',
         timePeriod: 'Período (últimos N dias)',
         count: 'Quantidade (últimos N backups)',
       },
@@ -1462,8 +1908,11 @@ export const pt: typeof en = {
         makeBackupNow: 'Fazer backup agora',
         encrypted: 'Criptografado',
         sizeTooltip:
-          'Em cima: o tamanho do arquivo de backup compactado que de fato fica no armazenamento (local, S3, Google Drive, etc.). Embaixo, em cinza: o tamanho original do banco de dados, sem compactação, no momento do backup. Os backups costumam ficar cerca de 5 vezes menores.',
+          'Em cima: o tamanho do arquivo de backup compactado que de fato fica no armazenamento (local, S3, etc.). Embaixo, em cinza: o tamanho original do banco de dados, sem compactação, no momento do backup. Os backups costumam ficar cerca de 5 vezes menores.',
         databaseSize: '{{size}} (tamanho do BD)',
+        filesSize: '{{size}} sem compressão',
+        filesSizeTooltip:
+          'Em cima: o arquivo compactado que guardamos no armazenamento (local, S3 etc.). Embaixo (em cinza): o tamanho dos arquivos antes da compressão. Mídia e arquivos já compactados quase não diminuem.',
         deleteConfirmation: 'Tem certeza de que deseja excluir este backup?',
         actions: {
           restore: 'Restaurar a partir do backup',
@@ -1478,6 +1927,10 @@ export const pt: typeof en = {
               'Baixar o arquivo de backup. Ele pode ser restaurado manualmente com o cliente mariadb (dump SQL)',
             mongodb:
               'Baixar o arquivo de backup. Ele pode ser restaurado manualmente com o mongorestore (formato archive)',
+            sqlite:
+              'Baixar o arquivo do banco de dados. Para restaurá-lo, pare a aplicação e coloque o arquivo baixado no lugar do arquivo do banco dela',
+            files:
+              'Baixar o arquivo .tar.gz. O Windows 11 e o macOS o abrem com as ferramentas nativas; no Linux, extraia com tar -xzf como root para manter donos e permissões',
             other: 'Baixar o arquivo de backup',
           },
         },
@@ -1491,9 +1944,6 @@ export const pt: typeof en = {
       },
       config: {
         interval: 'Intervalo de backup',
-        weekday: 'Dia da semana do backup',
-        dayOfMonth: 'Dia do mês do backup',
-        timeOfDay: 'Horário do backup',
         encryptionTooltip:
           'Se o backup for criptografado, os arquivos de backup no seu armazenamento (S3, local, etc.) não podem ser usados diretamente. Você pode restaurar os backups pelo Databasus ou baixá-los descriptografados pelo botão "Baixar".',
         retentionPolicy: 'Política de retenção',
@@ -1506,10 +1956,15 @@ export const pt: typeof en = {
           countValue: 'Backups mais recentes: {{count}}',
           showGfsHint: 'O que é GFS (Grandfather-Father-Son)?',
           hideGfsHint: 'Ocultar',
-          gfsHint:
-            'Rotação GFS (Grandfather-Father-Son): mantém os últimos N backups por hora, diários, semanais, mensais e anuais. Assim é possível guardar backups por longos períodos sem ocupar espaço demais no armazenamento.',
+          gfsHint: {
+            summary: 'O GFS mantém backups recentes e guarda alguns mais antigos por mais tempo.',
+            selection:
+              '<strong>Escolha quantos backups manter</strong> por hora, dia, semana, mês e ano. Só contam os backups bem-sucedidos.',
+            fileCount:
+              '<strong>Um backup pode contar para várias configurações</strong>, por isso o total de arquivos pode variar.',
+          },
           gfsTooltip:
-            'Rotação Grandfather-Father-Son: mantém os últimos N backups por hora, diários, semanais, mensais e anuais.',
+            'GFS: horas e dias recentes do calendário, semanas, meses e anos concluídos e um candidato protegido do período atual.',
           gfsFields: {
             hourly: 'Backups por hora',
             daily: 'Backups diários',
@@ -1550,8 +2005,9 @@ export const pt: typeof en = {
         walGap: 'Lacuna no WAL',
       },
       list: {
-        totalUsage: 'Uso total: {{size}}',
         backUpNow: 'Fazer backup agora',
+        startRequirement:
+          'Para iniciar um backup, ative os backups e escolha um armazenamento na configuração de backup.',
         fullBackup: 'Backup completo',
         incrementalBackup: 'Backup incremental',
         restore: 'Restaurar',
@@ -1569,6 +2025,19 @@ export const pt: typeof en = {
           'Excluir este backup completo remove toda a cadeia dele (todos os incrementais que dependem dele). Esta ação não pode ser desfeita. Continuar?',
         deleteIncrementalConfirmation:
           'Excluir este backup incremental remove todos os incrementais posteriores que dependem dele. Esta ação não pode ser desfeita. Continuar?',
+        actions: {
+          verifyRestore:
+            'Verificar a restauração: coloca na fila um agente que restaura este backup em um cluster temporário e o verifica',
+        },
+        verifyRestore: {
+          title: 'Verificar a restauração?',
+          description:
+            'Um agente vai restaurar este backup com a sua cadeia em um cluster temporário, verificar os checksums de dados e se cada banco de dados abre. Isso pode levar algum tempo, dependendo do tamanho do backup. <docsLink>Como funciona?</docsLink>',
+          walDescription:
+            'Um agente vai restaurar o cluster para o último momento restaurável deste intervalo de WAL em um cluster temporário, verificar os checksums de dados e se cada banco de dados abre. A última transação do intervalo não faz parte desse momento. <docsLink>Como funciona?</docsLink>',
+          queue: 'Colocar na fila',
+          queued: 'Verificação de restauração na fila',
+        },
       },
       config: {
         fullBackupCadence: 'Frequência dos backups completos',
@@ -1607,13 +2076,24 @@ export const pt: typeof en = {
         chainsKept: 'Cadeias mantidas',
         fullBackupsKept: 'Backups completos mantidos',
         fullBackupsCountValue: 'Mais recentes: {{count}}',
+        gfsHint: {
+          summary:
+            'O GFS mantém backups completos recentes e guarda alguns mais antigos por mais tempo.',
+          selection:
+            '<strong>Escolha quantos backups manter</strong> por hora, dia, semana, mês e ano. Só contam os backups bem-sucedidos.',
+          fileCount:
+            '<strong>Um backup pode contar para várias configurações</strong>, por isso o total de arquivos pode variar.',
+          scope:
+            '<strong>O GFS se aplica apenas a backups completos.</strong> Os incrementais e o WAL são gerenciados separadamente.',
+        },
         gfsTooltip:
-          'Rotação Grandfather-Father-Son: mantém os últimos N backups completos por hora, diários, semanais, mensais e anuais.',
+          'GFS: backups completos bem-sucedidos de horas e dias recentes do calendário e períodos semanais, mensais e anuais concluídos, mais o candidato atual.',
       },
       restore: {
         errorHints: {
           downloadInProgress:
-            'Já há um download de restauração em andamento para este banco de dados. Aguarde a conclusão e tente novamente.',
+            'Você já tem um download de backup ou de restauração em andamento. Aguarde a conclusão e tente novamente.',
+          noRestorableBackup: 'Execute um backup completo, aguarde a conclusão e tente novamente.',
           targetTimeUnreachable:
             'Não é possível chegar ao momento solicitado: há uma lacuna no WAL ou o horário está fora do intervalo disponível. Escolha outro horário ou restaure o ponto mais recente disponível.',
         },
@@ -1628,6 +2108,7 @@ export const pt: typeof en = {
           'O link de download só pode ser usado uma vez e expira em 15 minutos. Se um comando falhar com erro 401, abra esta janela de novo para gerar um novo link.',
         copied: 'Copiado',
         methods: {
+          label: 'Método de restauração',
           script: 'Por script',
           manual: 'Manual',
         },
@@ -1713,13 +2194,6 @@ export const pt: typeof en = {
           needsAttention: 'Precisa de atenção',
           info: 'Para sua informação',
         },
-        keepingUpStates: {
-          unknown: 'Desconhecido',
-          fallingBehind: 'Ficando para trás',
-          catchingUp: 'Recuperando o atraso',
-          idle: 'Sem atividade',
-          keepingUp: 'Em dia',
-        },
         banner: {
           collectingDataDescription:
             'O streaming começou; os primeiros números aparecem em menos de um minuto.',
@@ -1769,6 +2243,13 @@ export const pt: typeof en = {
             'Nesse ritmo, o banco de dados vai apagar alterações que o Databasus ainda não recebeu em cerca de {{duration}}.',
         },
         reasons: {
+          systemIdentifierMismatch: {
+            title: 'O endereço leva a outro cluster',
+            whatHappened:
+              'O Databasus parou de receber alterações porque o endereço leva a outro cluster PostgreSQL. Os backups existentes são preservados.',
+            whatToDo:
+              'Restaure o roteamento para o cluster original. O Databasus tenta novamente automaticamente e remove este erro após a retomada do fluxo verificado. Um cluster de outra versão principal do PostgreSQL com suporte, como um atualizado com pg_upgrade, é adotado automaticamente.',
+          },
           streamingStopped: {
             title: 'O salvamento parou',
             whatHappened: 'O Databasus parou de receber alterações há {{duration}}.',
@@ -1981,6 +2462,13 @@ export const pt: typeof en = {
             slotMissing: 'Acessível, sem slot de replicação',
           },
         },
+        storageRestorability: {
+          title: 'Até onde cada armazenamento restaura sozinho',
+          upToBehind: 'Até {{moment}}, {{duration}} atrás',
+          upTo: 'Até {{moment}}',
+          notRestorable:
+            'Ainda não é possível restaurar o banco de dados apenas a partir deste armazenamento',
+        },
         durations: {
           seconds: '{{seconds}} s',
           minutes: '{{minutes}} min',
@@ -1990,16 +2478,352 @@ export const pt: typeof en = {
       },
     },
   },
+  instanceBackups: {
+    title: 'Backups do Databasus',
+    description:
+      'Salva o próprio Databasus: usuários, configurações, conexões com bancos de dados e a lista de backups. Se este servidor quebrar, você poderá recuperar o Databasus a partir desses backups em outro servidor.',
+    retainSeparately:
+      'Para recuperar, você precisa de um arquivo de backup do Databasus e da chave mestra que o criptografou. Guarde a chave e o acesso a pelo menos um armazenamento de destino fora deste servidor.',
+    health: {
+      notConfigured: 'Não configurado',
+      initializing: 'Aguardando a primeira cópia',
+      healthy: 'Protegido',
+      partial: 'Parcialmente protegido',
+      failed: 'Falhou',
+      overdue: 'Atrasado',
+      stopped: 'Parado',
+      resuming: 'Retomando',
+    },
+    status: {
+      titles: {
+        notConfigured: 'O Databasus não tem backup',
+        initializing: 'Aguardando o primeiro backup do Databasus',
+        healthy: 'O Databasus tem backup',
+        partial: 'Alguns armazenamentos não têm um backup recente do Databasus',
+        failed: 'Os backups do Databasus estão falhando',
+        overdue: 'Um backup do Databasus está atrasado',
+        stopped: 'Os backups do Databasus estão parados',
+        resuming: 'Os backups do Databasus estão sendo retomados',
+      },
+      lastBackup: 'Último backup <time/>',
+      noSuccessfulBackup: 'Ainda não há nenhum backup bem-sucedido.',
+      storageError: '{{storage}}: {{error}}',
+      refreshFailed:
+        'Não foi possível atualizar o status, então ele pode estar desatualizado: {{reason}}',
+    },
+    incidents: {
+      failed: 'Os backups do Databasus estão falhando',
+      partial: 'Alguns destinos dos backups do Databasus não têm uma cópia recente',
+      overdue: 'Um backup do Databasus está atrasado',
+      stopped: 'Os backups do Databasus estão parados porque nenhum armazenamento os recebe',
+      since: 'Desde {{time}}',
+      mailFailed: 'Não foi possível enviar o e-mail sobre este problema: {{error}}',
+    },
+    setup: {
+      description: 'Escolha um armazenamento para começar a fazer backup do Databasus.',
+      start: 'Configurar backups',
+    },
+    smtp: {
+      missingTitle: 'O servidor de e-mail não está configurado',
+      missingDescription:
+        'Os e-mails sobre backups do Databasus com falha ou atrasados precisam do servidor de e-mail do sistema.',
+      configure: 'Configurar SMTP',
+      addressMissing:
+        'Sua conta não tem um endereço de e-mail que possa receber alertas. Adicione um no seu perfil.',
+    },
+    destinations: {
+      everyStorage: 'Fazer backup em todos os armazenamentos',
+      everyStorageDescription:
+        'Incluindo os armazenamentos que os membros dos workspaces adicionarem depois. É seguro: o backup é criptografado com a chave mestra.',
+      excludedPicker: 'Exceto estes armazenamentos',
+      excludedPickerPlaceholder: 'Selecione os armazenamentos que ficam de fora',
+      picker: 'Armazenamentos de destino',
+      pickerPlaceholder: 'Selecione armazenamentos',
+      choice: '{{storage}} ({{workspace}}, {{provider}})',
+      none: 'Nenhum armazenamento recebe os backups do Databasus, então o Databasus está sem backup.',
+      unknownStorage: 'Armazenamento desconhecido',
+      storageInWorkspace: '<storage/> <details>(espaço de trabalho: <workspace/>)</details>',
+      lastSuccess: 'Última cópia bem-sucedida: {{time}}',
+      remove: 'Remover {{storage}}',
+      create: 'Criar um armazenamento',
+      localWarning:
+        'Um armazenamento local fica no mesmo servidor, então não protege contra a perda deste servidor.',
+    },
+    createDestination: {
+      title: 'Criar um armazenamento de destino',
+      workspace: 'Espaço de trabalho do novo armazenamento',
+      newWorkspace: 'Criar um novo espaço de trabalho',
+      createWorkspace: 'Criar espaço de trabalho',
+      continue: 'Continuar',
+      storageStep:
+        'O armazenamento é criado no espaço de trabalho {{workspace}} e selecionado como destino.',
+    },
+    settings: {
+      title: 'Configurações',
+      storages: 'Armazenamentos',
+      schedule: 'Agendamento dos backups',
+      retentionDays: 'Manter cópias, dias',
+      save: 'Salvar',
+      saved: 'Configurações dos backups do Databasus salvas',
+      firstBackupRequested: 'Configurações salvas. O primeiro backup do Databasus foi iniciado.',
+      stopped:
+        'Configurações salvas. Os backups do Databasus estão parados porque nenhum armazenamento os recebe.',
+    },
+    history: {
+      copies: 'Cópias nos armazenamentos',
+      copyWithError: '{{storage}} ({{workspace}}): {{status}} - {{error}}',
+      copyUnavailable:
+        '{{storage}} ({{workspace}}): o armazenamento foi excluído, então a cópia não está disponível',
+      title: 'Backups recentes',
+      start: 'Fazer backup agora',
+      started: 'Backup do Databasus iniciado',
+      startNeedsDestination: 'Selecione e salve um destino antes de iniciar um backup.',
+      empty: 'Ainda não há backups do Databasus.',
+      copy: '{{storage}} ({{workspace}}): {{status}}',
+      showAll: 'Mostrar todos',
+      downloadBackup: 'Baixar o backup de {{time}}',
+      showMore: 'Mostrar mais',
+    },
+    backupStatuses: {
+      inProgress: 'Em andamento',
+      completed: 'Bem-sucedido',
+      partial: 'Parcialmente bem-sucedido',
+      failed: 'Falhou',
+      interrupted: 'Interrompido',
+    },
+    copyStatuses: {
+      pending: 'aguardando',
+      uploading: 'enviando',
+      retrying: 'tentando novamente',
+      stored: 'armazenada',
+      failed: 'falhou',
+      interrupted: 'interrompida',
+      deleted: 'excluída',
+    },
+  },
+  instanceRecovery: {
+    open: 'Recuperar a partir de um backup',
+    form: {
+      title: 'Recuperar a partir de um arquivo de backup do Databasus',
+      description: 'Substitui esta instalação pelo estado salvo em um backup do Databasus.',
+      archive: 'Arquivo de backup do Databasus',
+      archivePlaceholder: 'Escolha ou arraste um arquivo',
+      archiveHint: 'Baixe-o dos backups recentes ou pegue-o de um armazenamento.',
+      archiveClear: 'Remover o arquivo',
+      archiveMissing: 'Escolha um arquivo de backup do Databasus.',
+      masterKey: 'Chave mestra da instalação de origem',
+      masterKeyDescription:
+        'Cole a chave exatamente como foi salva. A chave desta instalação abre apenas os próprios backups dela.',
+      masterKeyMissing: 'Informe a chave mestra.',
+      upload: 'Enviar e verificar',
+      uploading: 'Enviando o arquivo...',
+      preparing: 'Verificando e preparando o backup do Databasus...',
+      ready: 'O backup do Databasus está pronto para substituir esta instalação.',
+      snapshot: 'Snapshot de {{time}}, criado pelo Databasus {{version}}.',
+      releaseMismatch:
+        'Este arquivo foi criado pelo Databasus {{sourceRelease}}, e esta instalação executa a versão {{runningRelease}}. Recupere-o com o Databasus {{sourceRelease}}.',
+      correctAndRetry:
+        'Esta instalação não foi alterada. Escolha outro arquivo ou corrija a chave e tente novamente.',
+      applying:
+        'O Databasus está restaurando o backup e pode ficar indisponível por um momento. Esta página não significa que a recuperação terminou.',
+      signInWithRestored:
+        'Quando a página de login aparecer, entre com uma conta e uma senha do backup do Databasus.',
+    },
+    apply: {
+      title: 'Substituir esta instalação',
+      description:
+        'As contas, as configurações e o histórico de backups atuais são substituídos pelo snapshot. Sua sessão atual termina, e você entra com uma conta do backup do Databasus.',
+      confirmReplacement: 'Entendo que o estado atual desta instalação será substituído',
+      submit: 'Substituir',
+    },
+    discardedCleanup:
+      'Gravações e exclusões de arquivos inacabadas da instância antiga foram descartadas em vez de repetidas: {{count}}. Esses arquivos podem precisar de limpeza manual.',
+    restoredSignIn:
+      'O Databasus foi recuperado a partir de um backup. Entre com uma conta e uma senha desse backup.',
+    failures: {
+      archiveInvalid:
+        'O arquivo não é um backup válido do Databasus ou a chave mestra não corresponde a ele.',
+      archiveIncomplete: 'O arquivo de backup do Databasus está incompleto.',
+      masterKeyInvalid: 'A chave mestra não descriptografa este arquivo de backup do Databasus.',
+      releaseMismatch: 'O backup do Databasus foi criado por outra versão do Databasus.',
+      schemaIncompatible:
+        'O backup do Databasus não corresponde ao esquema do banco de dados desta versão.',
+      insufficientDiskSpace:
+        'O servidor não tem espaço livre em disco suficiente para preparar a recuperação.',
+      importFailed: 'Não foi possível importar o backup do Databasus.',
+      expired: 'A recuperação preparada expirou antes de ser aplicada.',
+      quiescenceFailed: 'O Databasus não conseguiu pausar o trabalho para aplicar a recuperação.',
+      interrupted: 'A recuperação foi interrompida.',
+    },
+  },
+  authenticatorApp: {
+    setup: {
+      qrCodeAlt: 'QR code para escanear com um aplicativo autenticador',
+      scan: 'Escaneie o QR code com um aplicativo autenticador, como Google Authenticator, Microsoft Authenticator ou 1Password. Se esta página foi recarregada, escaneie o código mais recente.',
+      secret: 'Ou digite esta chave manualmente no aplicativo',
+      copySecret: 'Copiar chave',
+      secretCopied: 'Chave copiada',
+      copyFailed: 'O navegador não permitiu copiar. Digite a chave manualmente.',
+    },
+    code: {
+      appCode: 'Código do aplicativo',
+      recoveryCode: 'Código de recuperação',
+      useRecoveryCode: 'Usar um código de recuperação',
+      useAppCode: 'Usar um código do aplicativo',
+      invalidAppCode: 'O código tem 6 dígitos',
+    },
+    recoveryCodes: {
+      title: 'Salve seus códigos de recuperação',
+      description:
+        'Cada código substitui um código do aplicativo uma única vez, por exemplo, se você perder o celular. Eles só aparecem agora, então guarde-os em um lugar seguro, como um gerenciador de senhas.',
+      copy: 'Copiar códigos',
+      copied: 'Códigos copiados',
+      copyFailed: 'O navegador não permitiu copiar. Baixe os códigos.',
+      download: 'Baixar',
+      saved: 'Salvei os códigos de recuperação',
+    },
+  },
+  masterKey: {
+    title: 'Chave mestra',
+    open: 'Baixar a chave mestra',
+    description:
+      'O Databasus criptografa os backups com esta chave. Se você perder este servidor, vai precisar da chave para descriptografar seus backups (inclusive o backup do próprio Databasus)',
+    loading: 'Obtendo a chave…',
+    copy: 'Copiar',
+    copied: 'Copiada',
+    copyFailed: 'O navegador não permitiu copiar. Baixe a chave em vez disso.',
+    download: 'Baixar',
+    downloaded: 'Baixada',
+    codeRequired:
+      'Esta instalação exige o login em duas etapas, então confirme o acesso à chave com um código enviado ao seu e-mail.',
+    codeFailed: 'Se o código continuar sem chegar, copie a chave do servidor manualmente.',
+    appCodeRequired:
+      'Esta instalação exige o login em duas etapas, então confirme o acesso com um código do seu aplicativo autenticador ou um código de recuperação não usado.',
+    proof: {
+      sendCode: 'Enviar um código de confirmação por e-mail',
+      resendCode: 'Enviar um novo código',
+      code: 'Código de confirmação',
+      confirm: 'Continuar',
+      wrongCode: 'O código está incorreto ou expirou. Envie um novo.',
+    },
+    host: {
+      toggle: 'Copiar a chave diretamente do servidor',
+      location:
+        'Você também pode copiar o arquivo da chave do servidor: é <code>databasus-data/secret.key</code> na pasta onde você instalou o Databasus.',
+    },
+    onboarding: {
+      title: 'Salve a chave mestra',
+      close: 'Salvei em um lugar seguro',
+      closeIn: 'Salvei em um lugar seguro ({{seconds}})',
+      stepOf: 'Etapa {{step}} de {{total}}',
+      next: 'Próximo',
+      nextIn: 'Próximo ({{seconds}})',
+      open: 'Abrir o Databasus',
+      openIn: 'Abrir o Databasus ({{seconds}})',
+      stagesLabel: 'Como a recuperação acontece',
+      language: {
+        title: 'Escolha o idioma da interface',
+        label: 'Idiomas da interface',
+      },
+      legend: {
+        databaseBackups: 'Backups do banco de dados',
+        databasusBackups: 'Backups do Databasus',
+      },
+      scene: {
+        storages: 'S3 / FTP / outros armazenamentos',
+        server: 'Servidor',
+        newServer: 'Novo servidor',
+        masterKey: 'Sua chave mestra',
+        serverLost: 'Perdido',
+        serverRestored: 'Restaurado',
+        databaseRunning: 'Funcionando',
+        databaseRestored: 'Restaurado',
+        cloudLost: 'Indisponível',
+        cloud: 'Nuvem #{{number}}',
+        regions: { america: 'América', europe: 'Europa' },
+        providerExample: 'por exemplo, {{provider}}',
+      },
+      serverLoss: {
+        title: 'O Databasus faz backup de si mesmo, então você pode restaurá-lo em outro servidor',
+        stages: {
+          backups: 'O Databasus faz backup do banco de dados e de si mesmo nos armazenamentos',
+          serverLost: 'O servidor do Databasus cai e o banco de dados continua funcionando',
+          newServer: 'Você inicia um novo servidor',
+          restore: 'O Databasus se restaura do próprio backup com a sua chave mestra',
+          backupsContinue: 'Os backups do banco de dados continuam',
+        },
+      },
+      cloudLoss: {
+        title:
+          'Você pode fazer backup em 2 ou mais armazenamentos ao mesmo tempo, para não depender de uma única nuvem ou região',
+        stages: {
+          backups: 'O Databasus faz backup nas duas nuvens',
+          cloudLost: 'A nuvem #{{number}} cai junto com os servidores dela',
+          newServer: 'Você inicia um novo servidor na nuvem #{{number}}',
+          databasusRestore: 'O Databasus se restaura do próprio backup com a sua chave mestra',
+          databaseRestore: 'O Databasus restaura o banco de dados',
+        },
+      },
+    },
+  },
+  instanceBackupNotices: {
+    label: 'Aviso sobre os backups do Databasus',
+    resuming:
+      'O Databasus está retomando os próprios backups. Não há proteção até uma nova cópia dar certo.',
+    setup: 'O Databasus não faz backup de si mesmo',
+    setupDescription:
+      'Escolha um armazenamento para os backups do Databasus, para poder restaurá-lo se você perder este servidor',
+    configure: 'Configurar',
+    open: 'Abrir os backups do Databasus',
+    stale: 'Não foi possível atualizar o status.',
+  },
   storages: {
+    refreshingSettings: 'Atualizando as configurações de armazenamento…',
+    multipart: {
+      details: 'Detalhes técnicos',
+      initiate:
+        'Não foi possível iniciar o segundo envio. Peça ao administrador para verificar se o bucket permite envios em partes.',
+      part: 'Falha ao enviar uma parte do segundo arquivo. Verifique a conexão e as permissões de envio em partes.',
+      complete:
+        'Não foi possível concluir o segundo envio. Peça ao administrador para verificar se o bucket permite envios em partes.',
+      read: 'Não foi possível verificar o segundo arquivo de teste. Peça ao administrador para verificar o acesso de leitura e se o arquivo mudou.',
+    },
+    lock: {
+      testWarning:
+        'Nem os administradores podem excluir estes arquivos antes do fim da proteção. Se cancelar as alterações, os arquivos ficarão no bucket.',
+      label: 'Proteger novos backups contra exclusão (dias)',
+      hint: 'Informe os dias somente se o bucket não tiver prazo padrão. Deixe em branco para usar as regras do bucket sem verificar o mínimo.',
+      invalid: 'Digite um número inteiro de dias maior que zero.',
+      tooLong: 'Prazo muito longo. Reduza o número de dias.',
+      warning:
+        'Nem administradores podem excluir os arquivos antes do prazo. Limpar o campo ou cancelar alterações mantém as proteções existentes.',
+      probe:
+        'Até dois arquivos de teste podem ficar no bucket. Talvez seja preciso excluí-los após o fim da proteção.',
+      confirm: 'Criar dois arquivos de teste protegidos em {{bucket}}?',
+      minimum: 'Proteção mínima contra exclusão em dias: {{days}}',
+      create: 'Criar arquivos de teste protegidos',
+      rules: 'A proteção segue as regras do bucket',
+      failed:
+        'Não foi possível verificar a proteção (dias: {{days}}). Peça ao administrador para conferir o prazo padrão e as permissões.',
+      clearing:
+        'Limpar o campo desativa a verificação. Antes, confira se as regras oferecem proteção suficiente.',
+      requirements: 'Requisitos do S3',
+    },
+    usageUnavailable: 'Não foi possível atualizar o espaço ocupado pelos backups.',
+    cleanup: {
+      title: 'A limpeza ainda está em andamento',
+      warning:
+        'Estamos excluindo arquivos de backup que não são mais necessários, geralmente porque um banco de dados foi excluído ou passou a usar outro armazenamento. A limpeza costuma terminar rapidamente. Se você excluir este armazenamento agora, a limpeza automática será interrompida e será necessário excluir manualmente os arquivos de backup restantes.',
+      wait: 'Aguardar',
+      deleteAnyway: 'Excluir mesmo assim',
+    },
     types: {
       local: 'Armazenamento local',
       s3: 'S3',
-      googleDrive: 'Google Drive',
       nas: 'NAS',
       azureBlob: 'Azure Blob Storage',
       ftp: 'FTP',
       sftp: 'SFTP',
-      rclone: 'Rclone',
     },
     s3StorageClasses: {
       default: 'Padrão (Standard)',
@@ -2015,10 +2839,13 @@ export const pt: typeof en = {
       connectionString: 'String de conexão',
     },
     sftpAuthMethods: {
+      both: 'Senha e chave privada',
       password: 'Senha',
       privateKey: 'Chave privada',
     },
     list: {
+      searchPlaceholder: 'Buscar armazenamento',
+      noSearchResults: 'Nenhum armazenamento encontrado para "{{query}}"',
       addStorage: 'Adicionar armazenamento',
       description:
         'Armazenamento é o lugar onde os backups ficam guardados (disco local, S3, etc.)',
@@ -2028,30 +2855,19 @@ export const pt: typeof en = {
       type: {
         local: 'Tipo: armazenamento local',
         s3: 'Tipo: S3',
-        googleDrive: 'Tipo: Google Drive',
         nas: 'Tipo: NAS',
         azureBlob: 'Tipo: Azure Blob Storage',
         ftp: 'Tipo: FTP',
         sftp: 'Tipo: SFTP',
-        rclone: 'Tipo: Rclone',
       },
-      hasSaveError: 'Com erro ao salvar',
     },
     config: {
       namePlaceholder: 'Digite o nome...',
       settingsTitle: 'Configurações do armazenamento',
-      lastSaveError: {
-        title: 'Erro ao salvar',
-        errorLabel: 'Erro:',
-        clearHint: 'Para limpar este erro, faça uma das opções:',
-        clearByTestingConnection:
-          '- teste a conexão pelo botão abaixo (mesmo que você já tenha alterado as configurações);',
-        clearByNextSave: '- aguarde o próximo backup ser salvo sem erros;',
-      },
-      removeConfirmation:
-        'Remover este armazenamento? Esta ação não pode ser desfeita. Os backups guardados neste armazenamento também serão removidos.',
-      removeBlockedByDatabases:
-        'Este armazenamento está em uso em alguns bancos de dados. Remova-o desses bancos de dados primeiro.',
+      removeConfirmation: 'Remover este armazenamento? Esta ação não pode ser desfeita.',
+      removeBlockedByBackups:
+        'Um banco de dados faz backup neste armazenamento ou guarda backups nele. Primeiro remova o armazenamento das configurações de backup desse banco de dados.',
+      openDatabasusBackups: 'Abrir os backups do Databasus',
     },
     actions: {
       testConnection: 'Testar conexão',
@@ -2060,6 +2876,7 @@ export const pt: typeof en = {
       title: 'Conexão bem-sucedida!',
       description: 'A conexão com o armazenamento foi testada com sucesso',
     },
+    connectionTestFailed: 'Não foi possível conectar ao armazenamento: {{error}}',
     transfer: {
       title: 'Transferir armazenamento para outro espaço de trabalho',
       blockedByDatabases:
@@ -2071,7 +2888,6 @@ export const pt: typeof en = {
     },
     fields: {
       path: 'Caminho',
-      remotePath: 'Caminho remoto',
       share: 'Compartilhamento',
       domain: 'Domínio',
       useSsl: 'Usar SSL',
@@ -2088,6 +2904,7 @@ export const pt: typeof en = {
       secretKey: 'Chave secreta',
       endpoint: 'Endpoint',
       folderPrefix: 'Prefixo da pasta',
+      subPath: 'Subcaminho',
       prefix: 'Prefixo',
       blobPrefix: 'Prefixo dos blobs',
       virtualHost: 'Host virtual',
@@ -2097,10 +2914,7 @@ export const pt: typeof en = {
       accountName: 'Nome da conta',
       accountKey: 'Chave da conta',
       containerName: 'Nome do container',
-      clientId: 'ID do cliente',
-      clientSecret: 'Chave secreta do cliente',
       userToken: 'Token do usuário',
-      config: 'Configuração',
     },
     edit: {
       namePlaceholder: 'Meu armazenamento',
@@ -2110,11 +2924,30 @@ export const pt: typeof en = {
       passwordPlaceholder: 'senha',
       remotePathTooltip: 'Caminho do diretório remoto onde os backups serão guardados (opcional)',
       local: {
-        diskSpaceWarning:
-          'Cuidado: com o armazenamento local, o espaço em disco pode acabar. Recomendamos usar o S3 ou armazenamentos sem limite de espaço',
+        sameMachineWarning:
+          'Os backups ficam na máquina do Databasus e se perdem se ela falhar. Recomendamos um armazenamento em nuvem, como o S3',
+        subPathTooltip:
+          "Pasta opcional dentro da pasta de dados para os backups deste armazenamento (por exemplo, 'nfs/team-a'). Não pode ser alterada depois da criação (caso contrário, os backups serão perdidos).",
+        folderHint: 'Os backups ficam em <folder/>',
+        mountHint:
+          'Para mantê-los em outro disco, monte esse disco nesta pasta. Caso contrário, eles ficam no disco do Databasus.',
       },
       s3: {
         cloudflareR2Guide: 'Como usar com o Cloudflare R2?',
+        neonPaste: {
+          title: 'Cole as credenciais do {{service}}',
+          hint: 'No Neon Console, clique em Connect, escolha Storage e copie o bloco .env. Gere uma credencial antes, para que o bloco traga as chaves.',
+          pasteFromClipboard: 'Colar da área de transferência',
+          orEnterManually: 'ou informe os dados manualmente',
+          clipboardEmpty: 'A área de transferência está vazia',
+          clipboardReadFailed:
+            'Não foi possível ler a área de transferência. Verifique as permissões do navegador.',
+          parsed: 'Campos preenchidos com as credenciais do Neon',
+          parsedWithoutKeys:
+            'Campos preenchidos, mas o bloco não traz as chaves. Gere uma credencial no Neon Console e cole o bloco novamente.',
+          notNeonCredentials: 'O texto não é um bloco de credenciais do Neon Object Storage',
+          guide: 'Como usar com o Neon Object Storage?',
+        },
         endpointTooltip:
           'URL de um endpoint compatível com S3 (opcional; deixe em branco para o AWS S3)',
         prefixTooltip:
@@ -2127,10 +2960,6 @@ export const pt: typeof en = {
           'Não verifica o certificado TLS. Ative se o seu armazenamento compatível com S3 usa um certificado autoassinado. Atenção: isso reduz a segurança.',
         storageClassTooltip:
           'Classe de armazenamento S3 para os objetos enviados. Deixe o padrão para usar Standard. Alguns provedores oferecem classes mais baratas, como One Zone IA. Não use Glacier/Deep Archive: os arquivos precisam estar disponíveis na hora para as restaurações.',
-      },
-      googleDrive: {
-        guideLink: 'Como conectar o Google Drive?',
-        authorize: 'Autorizar',
       },
       nas: {
         shareWithSlashWarning:
@@ -2157,20 +2986,15 @@ export const pt: typeof en = {
           'Não verifica o certificado TLS. Ative se o seu servidor FTP usa um certificado autoassinado. Atenção: isso reduz a segurança.',
       },
       sftp: {
+        savedPassword: 'Há uma senha salva. Deixe o campo vazio para mantê-la.',
+        savedPrivateKey: 'Há uma chave privada salva. Deixe o campo vazio para mantê-la.',
+        requiredPassword: 'Digite uma senha para este método.',
+        requiredPrivateKey: 'Digite uma chave privada para este método.',
         privateKeyTooltip:
           'Cole sua chave privada SSH (formato PEM). Aceita chaves RSA, DSA, ECDSA e Ed25519.',
         skipHostKeyVerification: 'Não verificar a chave do host',
         skipHostKeyTooltip:
           'Não verifica a chave SSH do host. Ative se você confia no servidor. Atenção: isso reduz a segurança.',
-      },
-      rclone: {
-        configTooltip:
-          "Cole aqui o conteúdo do rclone.conf. Você pode obtê-lo executando 'rclone config file' e copiando o resultado. Essa configuração aceita mais de 70 provedores de armazenamento na nuvem.",
-        configHiddenNote:
-          '*o conteúdo fica oculto para não expor dados sensíveis. Se quiser atualizar a configuração existente, cole uma nova aqui',
-        docsLink: 'Documentação do Rclone',
-        remotePathTooltip:
-          "Prefixo de caminho opcional no remote do rclone onde os backups serão guardados (por exemplo, '/backups' ou 'my-folder/backups')",
       },
     },
   },

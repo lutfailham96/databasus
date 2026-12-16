@@ -2,19 +2,23 @@
   <img src="../logo.svg" alt="Databasus Logo" width="250"/>
 
   <h3>PostgreSQL 备份工具</h3>
-  <p>Databasus 是一款免费、开源、可自托管的 PostgreSQL 备份工具。备份可以存放到各种存储（S3、Google Drive、FTP 等），进度通知可以发到 Slack、Discord、Telegram 等渠道。专注于低 RPO/RTO 的时间点恢复</p>
+  <p>Databasus 是一款免费、开源、可自托管的 PostgreSQL 备份工具。备份可以存放到各种存储（S3、Azure Blob Storage、FTP 等），进度通知可以发到 Slack、Discord、Telegram 等渠道。专注于低 RPO/RTO 的时间点恢复</p>
   
   <!-- Badges -->
    [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
   [![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
   [![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white)](https://mariadb.org/)
   [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+  [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
   <br />
   [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](../../LICENSE)
   [![Docker Pulls](https://img.shields.io/docker/pulls/databasus/databasus?color=brightgreen)](https://hub.docker.com/r/databasus/databasus)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey)](https://github.com/databasus/databasus)
   [![Self Hosted](https://img.shields.io/badge/self--hosted-yes-brightgreen)](https://github.com/databasus/databasus)
   [![Open Source](https://img.shields.io/badge/open%20source-❤️-red)](https://github.com/databasus/databasus)
+  <br />
+  [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://databasus.com/discord)
+  [![Telegram](https://img.shields.io/badge/Telegram-join%20us-26A5E4?logo=telegram&logoColor=white)](https://t.me/databasus_community)
 
   <p>
     <a href="../../README.md">English</a> •
@@ -22,15 +26,15 @@
     <a href="README.es.md">Español</a> •
     <a href="README.pt.md">Português</a> •
     <b>中文</b> •
-    <a href="README.fr.md">Français</a>
+    <a href="README.fr.md">Français</a> •
+    <a href="README.id.md">Bahasa Indonesia</a>
   </p>
 
   <p>
     <a href="#-功能特性">功能特性</a> •
     <a href="#-安装">安装</a> •
     <a href="#-使用">使用</a> •
-    <a href="#-许可证">许可证</a> •
-    <a href="#-参与贡献">参与贡献</a>
+    <a href="#-许可证">许可证</a>
   </p>
 
   <p style="margin-top: 20px; margin-bottom: 20px; font-size: 1.2em;">
@@ -52,6 +56,7 @@
   - **全量**：集群的完整、自包含副本
   - **增量**：只存储自上次全量备份以来的变化，备份因此又小又快
   - **WAL 流式复制**：持续捕获数据库的写入流，支持时间点恢复（PITR）。为灾难恢复而设计，数据丢失接近于零
+  - **高可用性（HA）**：支持 Patroni 和 CloudNativePG（CNPG）集群切换主节点后的时间线变化，且不留缺口：WAL 和增量备份链在新时间线上继续
 - **逻辑备份**：数据库引擎专用二进制格式的原生转储（已压缩，可用于并行恢复）
 
 ### 🔄 **定时备份**
@@ -79,8 +84,12 @@ Databasus 会真正执行一次恢复，确认备份可用，而不只是检查�
 ### 🗄️ **多种存储目标** <a href="https://databasus.com/zh/storages/">(查看支持列表)</a>
 
 - **本地存储**：备份留在你的 VPS 或服务器上
-- **云存储**：S3、Cloudflare R2、Google Drive、NAS、Dropbox、SFTP、Rclone 等
+- **云存储**：S3、Azure Blob Storage、NAS、FTP、SFTP、Cloudflare R2、Neon Object Storage 等
+- **3-2-1-1-0 规则**：支持两种不同介质上的三份副本，其中一份在异地、一份不可篡改（需在存储服务商一侧开启 Object Lock），并通过恢复验证确保零错误
 - **安全**：所有数据都在你的掌控之中
+- **同时使用多个存储**：每个备份都会复制到该数据库的所有存储中。你不必依赖单一云服务商或单一区域，即使丢失一个存储，你的备份也不会丢失
+
+<img src="../databasus-cloud-independence.gif" alt="How backups to several clouds keep Databasus independent of one cloud or region" width="800" loading="lazy"/>
 
 ### 📱 **通知** <a href="https://databasus.com/zh/notifiers/">(查看支持列表)</a>
 
@@ -94,7 +103,7 @@ Databasus 会真正执行一次恢复，确认备份可用，而不只是检查�
 - **零信任存储**：备份是加密的，落到攻击者手里也毫无用处，因此可以放心存在 S3 之类的共享存储中
 - **密钥与凭据加密**：任何敏感数据都会加密，绝不外泄，日志和错误信息里也看不到
 - **只读用户**：Databasus 默认使用只读用户来备份，不会保存任何能修改你数据的东西
-- **双因素验证**：密码登录可以额外要求发送到账号邮箱的六位验证码。通过 Google 或 GitHub 登录仍然依赖这些服务商自己的验证
+- **双因素验证**：登录时可以要求输入邮件验证码或身份验证器应用（TOTP）生成的验证码
 - **单点登录**：任何 OpenID Connect 服务商都可以用来登录 —— Keycloak、Authentik、Zitadel、Microsoft Entra ID 等，实例会校验它接受的每个令牌的 issuer、受众和签名
 
 ### 👥 **适合团队** <a href="https://databasus.com/zh/access-management/">(文档)</a>
@@ -113,10 +122,13 @@ Databasus 会真正执行一次恢复，确认备份可用，而不只是检查�
 
 ### 💾 **支持的数据库**
 
-- **PostgreSQL**：14、15、16、17 和 18（物理和逻辑）
-- **MySQL**：5.7、8.0、8.4、9 和 26（仅逻辑）
-- **MariaDB**：5.5、10、11、12 和 13（仅逻辑）
-- **MongoDB**：4.2+、5、6、7、8 和 9（仅逻辑）
+- **PostgreSQL**：12 到 16（逻辑），17 到 19（逻辑和物理）
+- **MySQL**：5.7、8.0、8.4、9 和 26
+- **MariaDB**：5.5、10、11、12 和 13
+- **MongoDB**：4.2+、5、6、7、8 和 9
+- **SQLite**：3
+- **托管 PostgreSQL**：[Neon](https://databasus.com/zh/faq/neon/) 和 [Supabase](https://databasus.com/zh/faq/supabase/)
+- **文件和文件夹**：数据库旁边还有需要备份的内容时使用，例如代码或配置
 
 ### 🐳 **自托管且安全**
 
@@ -255,7 +267,7 @@ helm install databasus oci://ghcr.io/databasus/charts/databasus \
 2. **添加第一个要备份的数据库**：点击 "New Database"，跟着向导走完
 3. **配置计划**：可选每小时、每天、每周、每月或 cron 周期
 4. **填写数据库连接**：输入数据库的凭据和连接信息
-5. **选择存储**：决定备份存到哪里（本地、S3、Google Drive 等）
+5. **选择存储**：决定备份存到哪里（本地、S3、Azure Blob Storage 等）
 6. **配置保留策略**：按时间段、数量或 GFS 控制备份保留多久
 7. **添加通知**（可选）：配置邮件、Telegram、Slack、Mattermost 或 webhook 通知
 8. **保存并启动**：Databasus 会校验配置，然后按计划开始备份
@@ -284,27 +296,49 @@ docker exec -it databasus ./main --list-admins
 docker exec -it databasus ./main --create-user --email="ops@example.com" --password="YourSecurePassword123" --role=admin
 ```
 
-`--role` 取 `admin` 或 `member`，密码至少 8 个字符，`--name` 可选，用来设置显示名称。如果实例上还没有任何账户，第一个账户必须使用 `--role=admin`，它就是该实例的管理员。对同一账户再次运行命令不会做任何改动，所以部署流程可以在每次上线时都运行它；要更换密码，请使用 `--new-password`。
+`--role` 取 `admin` 或 `member`，密码至少 8 个字符，`--name` 可选，用来设置显示名称。如果实例上还没有任何账户，第一个账户必须使用 `--role=admin`，它就是该实例的管理员。要更换密码，请使用 `--new-password`。
 
 ### 💾 给 Databasus 自身做备份
 
-装好之后，建议再<a href="https://databasus.com/zh/faq/#backup-databasus">给 Databasus 自身做一次备份</a>，至少也要把用于加密的密钥复制一份（只要 30 秒）。这样即使装有 Databasus 的服务器丢失访问权限或者损坏，你依然能从加密备份中恢复。
+Databasus 的设计目标是：即使自身所在的服务器丢失或损坏，也能恢复。它可以给自己做备份，并帮助你妥善保管密钥：
+
+<img src="../databasus-self-backup.gif" alt="How Databasus restores itself from its own backup" width="800" loading="lazy"/>
+
+**Databasus 默认会备份自身。** 新实例开箱即受保护，你无需另外考虑如何备份 Databasus 本身。
+
+- **保存位置：** 内部数据库的副本保存到与你的数据库备份相同的存储中。
+- **为什么安全：** 副本用主密钥加密，因此可以放心地和其他备份存放在一起。
+- **选择存储：** 如果不想备份到某些存储，可以在 **Databasus settings → Databasus backups** 中排除它们。如果想自己选择存储，请在那里关闭 **Back up to every storage**。
+
+**单独保存主密钥。** Databasus 会在你第一次访问时请你下载它，它也保存在 `./databasus-data/secret.key` 中。没有它，Databasus 备份和你的数据库备份都无法解密。请像保管双重验证的恢复码一样保管它：放在安全的地方，不要放在 Databasus 服务器上。
+
+与其用同一台服务器上的本地磁盘，不如选远程存储。
+
+参见[如何备份和恢复 Databasus](https://databasus.com/zh/faq/#backup-databasus)。
 
 ---
 
 ## 🛡️ 安全与可靠性工程
 
-Databasus 处理的是敏感数据，所以防范漏洞、越权访问和数据泄露是首要任务。我们在系统的两侧都投入了精力：代码本身（权限校验、加密、对密钥凭据的谨慎处理）和它周围的基础设施（依赖分析、CVE 响应、DevSecOps 最佳实践）。下面这条流水线在每次提交和每个 PR 上自动运行。单独任何一层都不够，但叠在一起就能显著降低有漏洞的代码、不安全的依赖、损坏的镜像或者无法恢复的备份混进发布版本的概率。
+详情请参阅[完整的安全与可靠性流程](https://databasus.com/zh/security/#security-and-reliability-engineering)。
 
-静态分析由几道彼此独立的检查组成。CodeQL 扫描整个代码库找安全问题。CodeRabbit 审查每个 PR，并在其中直接运行 gitleaks 做密钥扫描、运行 semgrep 做安全规则检查。Dockerfile 和 CI 工作流还有各自额外的规则（action 引用是否固定、权限是否最小化、基础镜像是否可疑），不安全的写法在合并之前就会被标出来。在这些逐 PR 的检查之上，OpenAI 的 Codex Security 会定期对整个代码库做更深入的审计。这是一个独立的计划，能发现只看单个 PR 的扫描容易漏掉的架构性和跨模块问题。
+每次发布前，Databasus 都会运行自动检查，以降低漏洞、数据泄露以及备份无法恢复的风险：
 
-依赖方面，Dependabot 对照 GitHub Advisory Database 盯着我们所有的依赖，CVE 公布后几分钟内就会浮出来。更新会经过一段冷却期，让刚发布的版本先沉淀一下我们再采用。这是对投毒包事件（比如供应链攻击）的一道有意为之的防线。Dependency Review Action 则会直接拦下任何引入新的 HIGH 或 CRITICAL 级别 CVE 的 PR。
+- **安全扫描**检查代码、依赖和容器镜像中的已知漏洞，并查找泄露的密钥等敏感信息。
+- **恢复测试**针对每个受支持的数据库引擎和主要版本，在真实数据库容器中运行完整的备份与恢复流程。
+- **发布条件**要求测试、构建和安全检查全部通过。发布分析中尚未处理的 CodeQL 严重漏洞会阻止发布。
 
-每次构建的容器镜像都会用 Trivy 扫描。另外还有一遍针对 Dockerfile 的 Trivy 扫描，在配置问题进入镜像之前就把它抓住。所有 GitHub Actions 都固定到完整的提交 SHA，而不是 `@v4`、`@main` 这类浮动标签，后者在 2025 年一直是活跃的攻击面。工作流默认使用最小权限，只在确实需要时按 job 提权。
+除这些发布检查外，Databasus 还会定期接受渗透测试人员和 AI 安全工具的审计。如需报告漏洞，请按照 [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme) 私下联系；安全报告会优先处理。
 
-关键路径由单元测试和集成测试共同覆盖，针对每个支持的数据库引擎和主版本，跑在真实的数据库容器上。对备份工具来说最要紧的路径是恢复，所以我们专门测它：每个 PR 都会在同样的真实容器上跑完整的「备份然后恢复」流程，验证备份确实能端到端恢复出来，而不只是写成功了。CI/CD 的其余部分在每个 PR 上运行 lint、类型检查、完整测试套件、镜像冒烟测试和多架构构建。全部通过，才会发布。
+已修复的漏洞会以安全公告的形式发布在[仓库的 Security 页面](https://github.com/databasus/databasus/security)，已分配 CVE 的会附上编号。已发布的安全公告说明这个产品可靠、有人持续维护，并且经受过真实使用的考验。那个页面上的每一条公告，都是在攻击者发现之前就已找到并修复的漏洞。从未经过审计的工具没有什么可公布的，但这并不代表它们没有需要修复的问题，只是还没有人去找。
 
-发现漏洞了？通过 GitHub 的 Security 页面上报，详见 [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme)。安全报告是我们优先级最高的工作。运行时的应用安全（静态数据的 AES-256-GCM 加密、零信任存储、加密的凭据、默认只读的数据库用户）见上面功能特性里的[企业级安全](#-企业级安全-文档)。
+### S3 Object Lock 要求
+
+仅在存储桶已启用 Object Lock 且没有默认保护期时填写天数。Databasus 会验证每个版本从开始上传起是否受到不可撤销的 COMPLIANCE 保护。留空时使用存储桶规则，删除时才检查保护。更改规则前暂停上传和连接测试，等待写入完成。显式期限可能覆盖在检查和写入之间新增的规则。
+
+请允许读取配置和版本、读取和设置保护期、列出和删除版本以及检查 Legal Hold。如果指定了最短保护天数，而 Databasus 无法确认 S3 是否已保存对象，则本次写入失败，清理任务仍在队列中。如果天数留空，Databasus 在响应丢失后可以重试并成功完成上传。若响应丢失、文件被锁定或无法安全删除可替换文件，请在保护期结束后清除测试文件。
+
+升级前，请核对文件和待删除任务的当前存储位置。无法还原以前的地址，可能会永久删除其他存储桶中的同名版本。 迁移时，对于没有历史地址记录的现有文件和待删除任务，系统会记录当前存储位置。
 
 ---
 
@@ -312,39 +346,6 @@ Databasus 处理的是敏感数据，所以防范漏洞、越权访问和数据�
 
 本项目采用 Apache 2.0 许可证，详见 [LICENSE](../../LICENSE) 文件
 
-## 🤝 参与贡献
+## 💬 社区
 
-欢迎贡献！更多细节、优先级和规则见<a href="https://databasus.com/contribute">贡献指南</a>。如果你想参与但不知道从哪下手，在 Telegram 上找我 [@rostislav_dugin](https://t.me/rostislav_dugin)
-
-你也可以加入我们在 Telegram 上的开发者、DBA 和 DevOps 工程师社群 [@databasus_community](https://t.me/databasus_community)。
-
-## AI 声明
-
-在 issue 和讨论区里有人问到项目开发中如何使用 AI。既然这个项目关注的是安全、可靠和生产环境的实际使用，就有必要说明 AI 在开发过程中的位置。
-
-首先，我们很高兴地宣布，Databasus 在 2026 年 3 月同时入选了 Anthropic 的 [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss) 和 OpenAI 的 [Codex for Open Source](https://developers.openai.com/codex/community/codex-for-oss/)。对我们来说，这是又一个信号：世界上两家领先的 AI 公司各自独立地认可了这个项目，把它看作重要的开源软件和值得支持的关键基础设施。详见 [databasus.com/faq](https://databasus.com/zh/faq/#oss-programs)。
-
-即便如此，我们对开发过程中如何使用 AI 仍有明确的规定：
-
-AI 用来辅助：
-
-- 检查代码质量、寻找漏洞
-- 整理和改进文档、注释与代码
-- 在开发过程中提供协助
-- 在人工审查之后复核 PR 和提交
-- 通过 Codex Security 对 PR 做额外的安全分析
-
-AI 不用来：
-
-- 写整份代码
-- 「vibe coding」那一套
-- 产出没有经过人工逐行核对的代码
-- 产出没有测试的代码
-
-所以 AI 只是开发者提高效率、保证代码质量的助手和工具。活儿还是开发者干的。
-
-另外要说明的是，我们不区分糟糕的人写代码和 AI 的 vibe code。任何代码想要合并都要满足严格的要求，这样代码库才维护得下去。
-
-哪怕代码是人手写的，也不保证一定能合并。vibe code 完全不允许，这类 PR 一律默认拒绝（见[贡献指南](https://databasus.com/contribute)）。
-
-支撑这些规定的工程手段（CI、静态分析、依赖扫描、测试覆盖和漏洞响应）记录在上面的[安全与可靠性工程](#️-安全与可靠性工程)。
+欢迎加入我们的开发者、DBA 和 DevOps 工程师社区。欢迎在 Telegram [@databasus_community](https://t.me/databasus_community) 和 [Discord](https://databasus.com/discord) 与我们交流。

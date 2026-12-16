@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_LOCALES, getLanguageAlternates, getLocalizedUrl } from "@/app/i18n";
+import { OG_LOCALES, getLanguageAlternates, getLocalizedHref, getLocalizedUrl } from "@/app/i18n";
 import DocsNavbarComponent from "@/app/components/DocsNavbarComponent";
 import DocsSidebarComponent from "@/app/components/DocsSidebarComponent";
 import DocTableOfContentComponent from "@/app/components/DocTableOfContentComponent";
@@ -7,25 +7,22 @@ import DocTableOfContentComponent from "@/app/components/DocTableOfContentCompon
 export const metadata: Metadata = {
   title: "Armazenamentos - Documentação do Databasus",
   description:
-    "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone e Dropbox.",
+    "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
   keywords: [
     "armazenamentos Databasus",
     "armazenamento de backups",
     "armazenamento S3",
-    "backup no Google Drive",
     "Cloudflare R2",
     "backup em NAS",
-    "backup no Dropbox",
     "armazenamento local",
     "Azure Blob Storage",
     "backup por FTP",
     "backup por SFTP",
-    "backup com rclone",
   ],
   openGraph: {
     title: "Armazenamentos - Documentação do Databasus",
     description:
-      "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone e Dropbox.",
+      "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
     type: "article",
     url: getLocalizedUrl("pt", "storages"),
     locale: OG_LOCALES.pt,
@@ -34,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Armazenamentos - Documentação do Databasus",
     description:
-      "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone e Dropbox.",
+      "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
   },
   alternates: {
     canonical: getLocalizedUrl("pt", "storages"),
@@ -55,7 +52,7 @@ export default function StoragesPage() {
             "@type": "TechArticle",
             headline: "Armazenamentos - Documentação do Databasus",
             description:
-              "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone e Dropbox.",
+              "Lista de destinos de armazenamento suportados para backups do Databasus, incluindo armazenamento local, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
             author: {
               "@type": "Organization",
               name: "Databasus",
@@ -112,12 +109,12 @@ export default function StoragesPage() {
                 </li>
                 <li>
                   <a
-                    href="/pt/storages/google-drive"
+                    href={getLocalizedHref("pt", "storages/neon-object-storage")}
                     className="font-semibold! text-blue-600 hover:text-blue-800"
                   >
-                    Google Drive
+                    Neon Object Storage
                   </a>{" "}
-                  - Armazenamento na nuvem da Google
+                  - Armazenamento de objetos compatível com S3 integrado a cada projeto do Neon
                 </li>
                 <li>
                   <strong>Azure Blob Storage</strong> - Armazenamento na nuvem
@@ -132,10 +129,6 @@ export default function StoragesPage() {
                 </li>
                 <li>
                   <strong>SFTP</strong> - Servidores SSH File Transfer Protocol
-                </li>
-                <li>
-                  <strong>rclone</strong> - Conecte-se a mais de 70 provedores
-                  de armazenamento na nuvem via rclone
                 </li>
               </ul>
             </article>

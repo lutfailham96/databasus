@@ -2,19 +2,23 @@
   <img src="../logo.svg" alt="Databasus Logo" width="250"/>
 
   <h3>Ferramenta de backup PostgreSQL</h3>
-  <p>O Databasus é uma ferramenta gratuita, de código aberto e self-hosted para fazer backup de PostgreSQL. Crie backups em diferentes armazenamentos (S3, Google Drive, FTP, etc.) com notificações sobre o progresso (Slack, Discord, Telegram, etc.). Com foco em Point-in-Time Recovery com RPO/RTO baixos</p>
+  <p>O Databasus é uma ferramenta gratuita, de código aberto e self-hosted para fazer backup de PostgreSQL. Crie backups em diferentes armazenamentos (S3, Azure Blob Storage, FTP, etc.) com notificações sobre o progresso (Slack, Discord, Telegram, etc.). Com foco em Point-in-Time Recovery com RPO/RTO baixos</p>
   
   <!-- Badges -->
    [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
   [![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
   [![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white)](https://mariadb.org/)
   [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+  [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
   <br />
   [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](../../LICENSE)
   [![Docker Pulls](https://img.shields.io/docker/pulls/databasus/databasus?color=brightgreen)](https://hub.docker.com/r/databasus/databasus)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey)](https://github.com/databasus/databasus)
   [![Self Hosted](https://img.shields.io/badge/self--hosted-yes-brightgreen)](https://github.com/databasus/databasus)
   [![Open Source](https://img.shields.io/badge/open%20source-❤️-red)](https://github.com/databasus/databasus)
+  <br />
+  [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://databasus.com/discord)
+  [![Telegram](https://img.shields.io/badge/Telegram-join%20us-26A5E4?logo=telegram&logoColor=white)](https://t.me/databasus_community)
 
   <p>
     <a href="../../README.md">English</a> •
@@ -22,15 +26,15 @@
     <a href="README.es.md">Español</a> •
     <b>Português</b> •
     <a href="README.zh.md">中文</a> •
-    <a href="README.fr.md">Français</a>
+    <a href="README.fr.md">Français</a> •
+    <a href="README.id.md">Bahasa Indonesia</a>
   </p>
 
   <p>
     <a href="#-recursos">Recursos</a> •
     <a href="#-instalação">Instalação</a> •
     <a href="#-como-usar">Como usar</a> •
-    <a href="#-licença">Licença</a> •
-    <a href="#-contribuindo">Contribuindo</a>
+    <a href="#-licença">Licença</a>
   </p>
 
   <p style="margin-top: 20px; margin-bottom: 20px; font-size: 1.2em;">
@@ -52,6 +56,7 @@
   - **Completo**: uma cópia integral e autossuficiente do cluster
   - **Incremental**: guarda apenas o que mudou desde o backup completo anterior, então os backups continuam pequenos e rápidos
   - **Streaming de WAL**: captura continuamente o fluxo de escrita da base, o que permite Point-in-time recovery (PITR). Feito para recuperação de desastres e perda de dados próxima de zero
+  - **Alta disponibilidade (HA)**: suporta mudanças de timeline após a troca do primário em clusters Patroni e CloudNativePG (CNPG) sem lacunas: o WAL e as cadeias incrementais continuam na nova timeline
 - **Lógico**: dump nativo da base no formato binário do próprio motor (comprimido, adequado para restauração em paralelo)
 
 ### 🔄 **Backups agendados**
@@ -79,8 +84,12 @@ O Databasus faz uma restauração de verdade para confirmar que os backups serve
 ### 🗄️ **Vários destinos de armazenamento** <a href="https://databasus.com/pt/storages/">(ver suportados)</a>
 
 - **Armazenamento local**: mantenha os backups no seu VPS ou servidor
-- **Armazenamento na nuvem**: S3, Cloudflare R2, Google Drive, NAS, Dropbox, SFTP, Rclone e outros
+- **Armazenamento na nuvem**: S3, Azure Blob Storage, NAS, FTP, SFTP, Cloudflare R2, Neon Object Storage e outros
+- **Regra 3-2-1-1-0**: suporta três cópias em duas mídias diferentes, uma fora do local, uma imutável (ative o Object Lock no provedor) e zero erros confirmados pela verificação de restauração
 - **Seguro**: todos os dados continuam sob o seu controle
+- **Vários armazenamentos ao mesmo tempo**: cada backup é copiado para todos os armazenamentos do banco de dados. Você não depende de uma única nuvem ou região, e perder um armazenamento não deixa você sem backups
+
+<img src="../databasus-cloud-independence.gif" alt="How backups to several clouds keep Databasus independent of one cloud or region" width="800" loading="lazy"/>
 
 ### 📱 **Notificações** <a href="https://databasus.com/pt/notifiers/">(ver suportados)</a>
 
@@ -94,7 +103,7 @@ O Databasus faz uma restauração de verdade para confirmar que os backups serve
 - **Armazenamento zero-trust**: os backups são criptografados e continuam inúteis para um atacante, então você pode guardá-los com segurança em armazenamentos compartilhados como S3, Azure Blob Storage, etc.
 - **Criptografia de segredos**: qualquer dado sensível é criptografado e nunca fica exposto, nem em logs nem em mensagens de erro
 - **Usuário somente leitura**: por padrão, o Databasus usa um usuário somente leitura para os backups e nunca guarda nada capaz de alterar os seus dados
-- **Autenticação de dois fatores**: o login por senha pode exigir um código de seis dígitos enviado ao e-mail da conta. Entrar pelo Google ou pelo GitHub continua contando com as verificações desses provedores
+- **Autenticação de dois fatores**: o login pode exigir um código enviado por e-mail ou um código de um aplicativo autenticador (TOTP)
 - **Login único**: qualquer provedor OpenID Connect — Keycloak, Authentik, Zitadel, Microsoft Entra ID — pode autenticar as pessoas, com a instância conferindo o issuer, a audiência e a assinatura de cada token que aceita
 
 ### 👥 **Adequado para equipes** <a href="https://databasus.com/pt/access-management/">(docs)</a>
@@ -113,10 +122,13 @@ O Databasus faz uma restauração de verdade para confirmar que os backups serve
 
 ### 💾 **Bases de dados suportadas**
 
-- **PostgreSQL**: 14, 15, 16, 17 e 18 (físico e lógico)
-- **MySQL**: 5.7, 8.0, 8.4, 9 e 26 (apenas lógico)
-- **MariaDB**: 5.5, 10, 11, 12 e 13 (apenas lógico)
-- **MongoDB**: 4.2+, 5, 6, 7, 8 e 9 (apenas lógico)
+- **PostgreSQL**: de 12 a 16 (lógico), de 17 a 19 (lógico e físico)
+- **MySQL**: 5.7, 8.0, 8.4, 9 e 26
+- **MariaDB**: 5.5, 10, 11, 12 e 13
+- **MongoDB**: 4.2+, 5, 6, 7, 8 e 9
+- **SQLite**: 3
+- **PostgreSQL gerenciado**: [Neon](https://databasus.com/pt/faq/neon/) e [Supabase](https://databasus.com/pt/faq/supabase/)
+- **Arquivos e pastas**: se junto ao banco de dados há mais alguma coisa que precisa de backup, como código ou configurações
 
 ### 🐳 **Self-hosted e seguro**
 
@@ -255,7 +267,7 @@ Para mais opções (NodePort, TLS, HTTPRoute do Gateway API), veja o [README do 
 2. **Adicione a sua primeira base de dados para backup**: clique em "New Database" e siga o assistente de configuração
 3. **Configure o agendamento**: escolha entre intervalos de hora em hora, diário, semanal, mensal ou cron
 4. **Informe a conexão com a base**: preencha as credenciais e os dados de conexão da sua base de dados
-5. **Escolha o armazenamento**: selecione onde guardar os backups (local, S3, Google Drive, etc.)
+5. **Escolha o armazenamento**: selecione onde guardar os backups (local, S3, Azure Blob Storage, etc.)
 6. **Configure a política de retenção**: escolha período de tempo, quantidade ou GFS para definir por quanto tempo os backups ficam guardados
 7. **Adicione notificações** (opcional): configure notificações por e-mail, Telegram, Slack, Mattermost ou webhook
 8. **Salve e inicie**: o Databasus valida as configurações e começa a seguir o agendamento dos backups
@@ -284,27 +296,49 @@ Para criar uma conta sem passar pelo cadastro no navegador, por exemplo a partir
 docker exec -it databasus ./main --create-user --email="ops@example.com" --password="YourSecurePassword123" --role=admin
 ```
 
-`--role` aceita `admin` ou `member`, a senha precisa ter pelo menos 8 caracteres e `--name` define, se quiser, o nome de exibição. Em uma instância que ainda não tem nenhuma conta, a primeira precisa usar `--role=admin` e passa a administrar a instância. Rodar o comando de novo para a mesma conta não altera nada, então um deploy pode executá-lo a cada rollout; para trocar a senha, use `--new-password`.
+`--role` aceita `admin` ou `member`, a senha precisa ter pelo menos 8 caracteres e `--name` define, se quiser, o nome de exibição. Em uma instância que ainda não tem nenhuma conta, a primeira precisa usar `--role=admin` e passa a administrar a instância. Para trocar a senha, use `--new-password`.
 
 ### 💾 Fazer backup do próprio Databasus
 
-Depois de instalar, também é recomendável <a href="https://databasus.com/pt/faq/#backup-databasus">fazer backup do próprio Databasus</a> ou, no mínimo, copiar a chave secreta usada na criptografia (leva 30 segundos). Assim você consegue restaurar a partir dos seus backups criptografados se perder o acesso ao servidor com o Databasus ou se ele for corrompido.
+O Databasus foi feito para continuar recuperável mesmo que o próprio servidor seja perdido ou corrompido. Ele pode fazer backup de si mesmo e ajuda você a guardar a chave em segurança:
+
+<img src="../databasus-self-backup.gif" alt="How Databasus restores itself from its own backup" width="800" loading="lazy"/>
+
+**O Databasus faz backup de si mesmo por padrão.** Uma instalação nova já vem protegida, então você não precisa pensar em como fazer backup do Databasus separadamente.
+
+- **Onde fica:** uma cópia do banco de dados interno é salva nos mesmos armazenamentos dos backups dos seus bancos de dados.
+- **Por que é seguro:** a cópia é criptografada com a chave mestra, então pode ficar junto aos seus outros backups.
+- **Escolher armazenamentos:** para deixar alguns armazenamentos de fora, exclua-os em **Databasus settings → Databasus backups**. Para escolher os armazenamentos você mesmo, desative lá **Back up to every storage**.
+
+**Guarde a chave mestra à parte.** O Databasus pede que você a baixe no primeiro acesso, e ela também fica no arquivo `./databasus-data/secret.key`. Sem ela, não dá para descriptografar nem os backups do Databasus nem os backups das suas bases de dados. Guarde-a como os códigos de recuperação da autenticação em dois fatores: em um lugar seguro e fora do servidor do Databasus.
+
+Prefira um armazenamento remoto a um disco local no mesmo servidor.
+
+Veja [como fazer backup do Databasus e recuperá-lo](https://databasus.com/pt/faq/#backup-databasus).
 
 ---
 
 ## 🛡️ Engenharia de segurança e confiabilidade
 
-O Databasus lida com dados sensíveis, então evitar vulnerabilidades, acessos não autorizados e vazamentos é a preocupação central. Investimos nisso dos dois lados do sistema: no próprio código (verificação de permissões, criptografia, cuidado no tratamento de segredos) e na infraestrutura em volta dele (análise de dependências, resposta a CVEs, boas práticas de DevSecOps). O pipeline descrito abaixo roda automaticamente a cada commit e a cada PR. Nenhuma camada basta sozinha, mas juntas elas reduzem a chance de que código vulnerável, dependências inseguras, imagens quebradas ou backups impossíveis de restaurar cheguem a uma release.
+Veja o [processo completo de segurança e confiabilidade](https://databasus.com/pt/security/#security-and-reliability-engineering).
 
-Na análise estática combinamos várias passagens independentes. O CodeQL varre todo o código em busca de problemas de segurança. O CodeRabbit revisa cada PR e roda o gitleaks para procurar segredos e o semgrep para as regras de segurança, tudo inline. Dockerfiles e workflows de CI ganham regras próprias (referências de action fixadas, permissões de privilégio mínimo, imagens base suspeitas), então padrões inseguros aparecem antes do merge. Além dessas checagens por PR, o Codex Security da OpenAI faz auditorias periódicas e mais profundas de toda a base de código. É um programa à parte, que pega problemas arquiteturais e transversais que uma varredura restrita ao PR deixa passar.
+Antes de cada versão, o Databasus executa verificações automáticas para reduzir o risco de vulnerabilidades, vazamentos de dados e backups que não possam ser restaurados:
 
-Do lado das dependências, o Dependabot acompanha todas as nossas dependências no GitHub Advisory Database e mostra CVEs poucos minutos depois da publicação. As atualizações passam por um período de espera, para que versões recém-lançadas amadureçam antes de serem adotadas. Essa é uma defesa deliberada contra incidentes com pacotes comprometidos, como os ataques à cadeia de suprimentos. O Dependency Review Action bloqueia de imediato qualquer PR que introduza um CVE novo de severidade HIGH ou CRITICAL.
+- **Análises de segurança** buscam vulnerabilidades conhecidas no código, nas dependências e nas imagens de contêineres, além de segredos expostos.
+- **Testes de restauração** executam ciclos completos de backup e restauração em contêineres reais para cada mecanismo e versão principal compatíveis.
+- **Requisitos de publicação** exigem que testes, builds e verificações de segurança passem. Alertas críticos do CodeQL abertos na análise da versão bloqueiam a publicação.
 
-As imagens de contêiner passam pelo Trivy a cada build. Uma passagem separada do Trivy sobre o Dockerfile pega configurações erradas antes que elas entrem em uma imagem. Todas as GitHub Actions são fixadas em SHAs completos de commit, e não em tags móveis como `@v4` ou `@main`, que foram um vetor de ataque ativo em 2025. Os workflows usam permissões de privilégio mínimo por padrão e só elevam por job quando é realmente necessário.
+Além dessas verificações, o Databasus é auditado periodicamente por pentesters e por ferramentas de segurança com IA. Relate vulnerabilidades de forma privada seguindo [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme); esses relatos têm prioridade.
 
-Os caminhos críticos têm testes unitários e de integração, executados contra contêineres reais de base de dados para cada motor e versão principal suportados. A restauração é o caminho que mais importa em uma ferramenta de backup, então testamos isso explicitamente: cada PR roda ciclos completos de backup e restauração contra esses mesmos contêineres reais, comprovando que os backups podem mesmo ser restaurados de ponta a ponta, e não apenas gravados sem erro. O resto do pipeline de CI/CD roda lint, verificação de tipos, a suíte completa de testes, smoke tests de imagem e builds multiarquitetura em cada PR. Uma release só sai se tudo isso passar.
+As vulnerabilidades corrigidas são publicadas como advisories, com CVE quando atribuído, na [página Security do repositório](https://github.com/databasus/databasus/security). Os advisories publicados mostram um produto confiável, com manutenção ativa e já testado no uso real. Cada advisory nessa página é uma brecha encontrada e fechada antes que atacantes chegassem a ela. Ferramentas que ninguém audita não têm nada a publicar, o que não significa que não tenham nada a corrigir: ninguém procurou ainda.
 
-Encontrou uma vulnerabilidade? Reporte pela aba Security do GitHub. Veja o [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme). Relatos de segurança são a fila de trabalho de maior prioridade. Sobre a segurança da aplicação em execução (AES-256-GCM em repouso, armazenamento zero-trust, segredos criptografados, usuário de base de dados somente leitura por padrão), veja [Segurança de nível empresarial](#-segurança-de-nível-empresarial-docs) na seção de recursos acima.
+### Requisitos do S3 Object Lock
+
+Informe os dias apenas em buckets com Object Lock ativo e sem prazo padrão. O Databasus verifica a proteção irreversível COMPLIANCE de cada versão desde o início do envio. Em branco, valem as regras do bucket e a proteção é verificada na exclusão. Pause os envios e testes e aguarde a conclusão antes de alterar as regras. O prazo explícito pode substituir uma regra criada entre a consulta e a gravação.
+
+Permita ler configurações e versões, consultar e definir prazos, listar e excluir versões e consultar Legal Hold. Se você definir um prazo mínimo e o Databasus não puder confirmar que o S3 armazenou o objeto, a gravação falhará e a limpeza ficará pendente. Se deixar o campo vazio e a resposta se perder, o Databasus poderá tentar novamente e concluir o envio. Se a resposta se perder, houver bloqueio ou a exclusão de um arquivo substituível for insegura, remova os arquivos de teste após o prazo.
+
+Antes de atualizar, confira os arquivos e exclusões pendentes no destino atual. Destinos anteriores não podem ser recuperados e versões de outro bucket podem ser excluídas definitivamente. A migração registra o destino atual dos arquivos e das exclusões pendentes sem histórico de endereços.
 
 ---
 
@@ -312,39 +346,6 @@ Encontrou uma vulnerabilidade? Reporte pela aba Security do GitHub. Veja o [SECU
 
 Este projeto está sob a licença Apache 2.0 - veja o arquivo [LICENSE](../../LICENSE) para mais detalhes
 
-## 🤝 Contribuindo
+## 💬 Comunidade
 
-Contribuições são bem-vindas! Leia o <a href="https://databasus.com/contribute">guia de contribuição</a> para conhecer os detalhes, as prioridades e as regras. Se você quer contribuir mas não sabe por onde começar, me escreva no Telegram [@rostislav_dugin](https://t.me/rostislav_dugin)
-
-Você também pode entrar na nossa grande comunidade de desenvolvedores, DBAs e engenheiros de DevOps no Telegram [@databasus_community](https://t.me/databasus_community).
-
-## Aviso sobre o uso de IA
-
-Apareceram perguntas em issues e discussões sobre o uso de IA no desenvolvimento do projeto. Como o projeto tem foco em segurança, confiabilidade e uso em produção, é importante explicar como a IA entra no processo de desenvolvimento.
-
-Antes de tudo, temos orgulho de dizer que o Databasus foi aceito tanto no [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss) da Anthropic quanto no [Codex for Open Source](https://developers.openai.com/codex/community/codex-for-oss/) da OpenAI em março de 2026. Para nós é mais um sinal de que o projeto foi reconhecido como software de código aberto importante e como infraestrutura crítica que vale a pena apoiar, de forma independente, por duas das principais empresas de IA do mundo. Leia mais em [databasus.com/faq](https://databasus.com/pt/faq/#oss-programs).
-
-Ainda assim, temos as seguintes regras sobre o uso de IA no desenvolvimento:
-
-A IA é usada como auxílio para:
-
-- verificar a qualidade do código e procurar vulnerabilidades
-- limpar e melhorar a documentação, os comentários e o código
-- dar assistência durante o desenvolvimento
-- revisar PRs e commits mais uma vez, depois da revisão humana
-- fazer análise adicional de segurança dos PRs via Codex Security
-
-A IA não é usada para:
-
-- escrever código inteiro
-- a abordagem de "vibe code"
-- código sem verificação linha a linha por uma pessoa
-- código sem testes
-
-Ou seja, a IA é apenas um assistente e uma ferramenta para os desenvolvedores ganharem produtividade e garantirem a qualidade do código. O trabalho é feito por desenvolvedores.
-
-Vale notar também que não fazemos distinção entre código humano ruim e vibe code de IA. Existem requisitos rígidos para qualquer código ser mesclado, para manter a base de código sustentável.
-
-Mesmo escrito manualmente por uma pessoa, um código não tem merge garantido. Vibe code não é permitido de forma alguma e todos esses PRs são rejeitados por padrão (veja o [guia de contribuição](https://databasus.com/contribute)).
-
-As garantias de engenharia por trás dessas regras (CI, análise estática, varredura de dependências, cobertura de testes e resposta a vulnerabilidades) estão documentadas em [Engenharia de segurança e confiabilidade](#️-engenharia-de-segurança-e-confiabilidade) acima.
+Entre na nossa grande comunidade de desenvolvedores, DBAs e engenheiros de DevOps. Converse com a gente no Telegram [@databasus_community](https://t.me/databasus_community) e no [Discord](https://databasus.com/discord).

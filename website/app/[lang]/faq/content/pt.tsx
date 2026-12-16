@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { OG_LOCALES, getLanguageAlternates, getLocalizedUrl } from "@/app/i18n";
+import { OG_LOCALES, getLanguageAlternates, getLocalizedHref, getLocalizedUrl } from "@/app/i18n";
 import DocsNavbarComponent from "@/app/components/DocsNavbarComponent";
 import DocsSidebarComponent from "@/app/components/DocsSidebarComponent";
 import DocTableOfContentComponent from "@/app/components/DocTableOfContentComponent";
+import { CopyButton } from "@/app/components/CopyButton";
 
 export const metadata: Metadata = {
   title: "FAQ - Perguntas frequentes | Databasus",
@@ -40,6 +41,15 @@ export const metadata: Metadata = {
 };
 
 export default function FAQPage() {
+  const startupRecoveryCommand = `docker run -d \\
+  --name databasus \\
+  -p 4005:4005 \\
+  -v ./databasus-data:/databasus-data \\
+  -e RECOVERY_DUMP_PATH=/databasus-data/recovery/backup.dbbackup \\
+  -e RECOVERY_MASTER_KEY_PATH=/databasus-data/recovery/master.key \\
+  --restart unless-stopped \\
+  databasus/databasus:<version>`;
+
   return (
     <>
       {/* JSON-LD Structured Data */}
@@ -71,7 +81,7 @@ export default function FAQPage() {
                 name: "Como funcionam os backups físicos e PITR (Point-in-Time Recovery)?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "O Databasus executa backups físicos remotamente a partir do seu próprio host, conectando-se ao seu PostgreSQL pelo protocolo padrão de replicação, então nada precisa ser instalado no servidor da base de dados. Bases em redes fechadas podem ser alcançadas por um túnel SSH. Os backups físicos usam a pilha nativa do PostgreSQL 17: backups completos via pg_basebackup, incrementais em nível de bloco via pg_basebackup --incremental com base nos resumos de WAL do servidor (summarize_wal = on) e streaming contínuo de WAL via pg_receivewal. Backups físicos exigem PostgreSQL 17 ou mais recente; em versões anteriores usam-se backups lógicos com pg_dump. Para restaurar para um ponto no tempo, o pg_combinebackup reconstrói um diretório de dados utilizável a partir do backup completo e da sua cadeia de incrementais, e o PostgreSQL então reproduz o WAL até o momento alvo escolhido, recuperando para qualquer segundo entre backups. A interface do Databasus dá instruções passo a passo para restaurar num host ou numa base em Docker, seja por um script pronto que torna a restauração um único comando, seja baixando os backups e reconstruindo a cadeia de partes completas, incrementais e WAL por conta própria. Incrementais e WAL são opcionais: você pode fazer apenas um backup completo, e o WAL não é obrigatório. Usamos os backups nativos do PostgreSQL 17 porque reutilizam o mecanismo de backup já comprovado do próprio PostgreSQL em vez de reinventá-lo, funcionam com bases remotas incluindo serviços gerenciados como RDS e Cloud SQL e dão perda de dados quase nula.",
+                  text: "O Databasus executa backups físicos remotamente a partir do seu próprio host, conectando-se ao seu PostgreSQL pelo protocolo padrão de replicação, então nada precisa ser instalado no servidor da base de dados. Bases em redes fechadas podem ser alcançadas por um túnel SSH. Os backups físicos usam a pilha nativa do PostgreSQL 17: backups completos via pg_basebackup, incrementais em nível de bloco via pg_basebackup --incremental com base nos resumos de WAL do servidor (summarize_wal = on) e streaming contínuo de WAL via pg_receivewal. Backups físicos exigem PostgreSQL 17 ou mais recente; em versões anteriores usam-se backups lógicos com pg_dump. Para restaurar para um ponto no tempo, o pg_combinebackup reconstrói um diretório de dados utilizável a partir do backup completo e da sua cadeia de incrementais, e o PostgreSQL então reproduz o WAL até o momento alvo escolhido, recuperando para qualquer segundo entre backups. A interface do Databasus dá instruções passo a passo para restaurar num host ou numa base em Docker, seja por um script pronto que torna a restauração um único comando, seja baixando os backups e reconstruindo a cadeia de partes completas, incrementais e WAL por conta própria. Incrementais e WAL são opcionais: você pode fazer apenas um backup completo, e o WAL não é obrigatório. Usamos os backups nativos do PostgreSQL 17 porque reutilizam o mecanismo de backup já comprovado do próprio PostgreSQL em vez de reinventá-lo e dão perda de dados quase nula.",
                 },
               },
               {
@@ -84,18 +94,10 @@ export default function FAQPage() {
               },
               {
                 "@type": "Question",
-                name: "Como a IA é usada no desenvolvimento do Databasus?",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "A IA é usada como auxiliar para verificação da qualidade do código e busca de vulnerabilidades, limpeza e melhoria da documentação, assistência durante o desenvolvimento e dupla verificação de PRs depois da revisão humana. A IA NÃO é usada para escrever código inteiro, abordagem de vibe code, código sem verificação linha a linha ou código sem testes. O projeto tem cobertura de testes sólida, automação de pipeline de CI/CD e verificação por desenvolvedores experientes. A IA é apenas uma assistente - o trabalho é feito por desenvolvedores.",
-                },
-              },
-              {
-                "@type": "Question",
                 name: "Como fazer backup do próprio Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Para fazer backup do Databasus, vá a /opt/databasus (ou à pasta onde o instalou) e depois ao diretório databasus-data. É preciso guardar o secret.key (chave de criptografia das credenciais) e a pasta /pgdata (base de dados interna com as configurações e os metadados dos backups). Há dois cenários de recuperação: 1) Você pode recuperar os backups das bases usando apenas o secret.key, sem a interface do Databasus (veja o guia de recuperação manual); 2) Para restaurar a interface do Databasus com todas as configurações e o histórico, precisa tanto do secret.key quanto da pasta /pgdata. Para restaurar, recrie essa estrutura de pastas em outro servidor.",
+                  text: "O Databasus foi feito para continuar recuperável mesmo que o próprio servidor seja perdido ou corrompido. Ele pode fazer backup da própria base de dados interna: contas, configurações, as credenciais criptografadas das bases de dados, dos armazenamentos e dos canais de notificação, os agendamentos e o catálogo de backups. Esse backup vem ativado por padrão. Uma cópia criptografada com a chave mestra vai para os mesmos armazenamentos dos backups das suas bases de dados, então não há nada para configurar. Para deixar alguns armazenamentos de fora, exclua-os em Databasus settings → Databasus backups. Para escolher os armazenamentos você mesmo, desative lá “Back up to every storage”. O arquivo não contém nem a chave mestra nem os arquivos de backup das suas bases de dados, então guarde a chave mestra à parte: o Databasus pede que você a baixe, e ela também fica em . /databasus-data/secret. key no host. Guarde-a como os códigos de recuperação da autenticação em dois fatores: em um lugar seguro e fora do servidor do Databasus. Para recuperar, você precisa do arquivo de backup, da chave mestra dele e exatamente da mesma versão do Databasus, incluindo o patch. Você pode colocar os dois arquivos no diretório de dados montado e iniciar o Databasus com RECOVERY_DUMP_PATH e RECOVERY_MASTER_KEY_PATH em um servidor sem contas e sem configurações alteradas, ou enviar o arquivo e colar a chave em Databasus settings → Databasus backups, o que substitui a instalação atual. Pare a instalação antiga antes de recuperar. A instalação recuperada inicia na hora os backups, as notificações e as gravações nos armazenamentos, então duas instalações rodando ao mesmo tempo gravariam nos mesmos armazenamentos e bancos de dados.",
                 },
               },
               {
@@ -103,7 +105,23 @@ export default function FAQPage() {
                 name: "Como o Databasus é apoiado pelos programas open source da Anthropic e da OpenAI?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Em março de 2026, o Databasus foi aceito tanto no Claude for Open Source da Anthropic quanto no Codex for Open Source da OpenAI. Ter o apoio desses programas é um sinal de confiabilidade — o projeto foi avaliado de forma independente e reconhecido por líderes do setor como infraestrutura open source crítica que vale a pena apoiar. Mesmo com acesso às melhores ferramentas de IA disponíveis, o Databasus mantém regras rígidas de uso de IA: nada de vibe coding, verificação humana linha a linha e cobertura de testes completa são exigidas em todas as contribuições.",
+                  text: "Em março de 2026, o Databasus foi aceito tanto no Claude for Open Source da Anthropic quanto no Codex for Open Source da OpenAI. Ter o apoio desses programas é um sinal de confiabilidade — o projeto foi avaliado de forma independente e reconhecido por líderes do setor como infraestrutura open source crítica que vale a pena apoiar.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Como a IA é usada no desenvolvimento do Databasus?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "A IA nos ajuda a desenvolver o Databasus, do planejamento e da implementação aos testes e à documentação. As pessoas definem o rumo e tomam as decisões finais. Uma pessoa lê cada linha de código antes de integrar uma mudança. Usamos desenvolvimento baseado em especificações (SDD) com OpenSpec para definir o comportamento antes da implementação. Revisão independente em cada etapa Os hooks automáticos iniciam sessões de revisão separadas com acesso somente para leitura ao repositório. Cada agente inspeciona o código pertinente e apresenta seus próprios apontamentos. O agente que implementa não pode aprovar o próprio trabalho. A revisão começa antes da implementação. Agentes de planejamento separados procuram soluções mais simples, verificam os nomes propostos e avaliam o projeto técnico. Também conferem se os requisitos e as tarefas de verificação estão de acordo. Revisor de código: Procura bugs, casos extremos esquecidos, falhas no tratamento de erros, condições de corrida, vazamentos de recursos e problemas de segurança. Revisor de requisitos: Localiza a implementação e os testes de cada requisito. Verifica se os testes demonstram o comportamento prometido. Revisor de arquitetura: Verifica os limites dos módulos, a direção das dependências, a responsabilidade pelos dados, as migrações e as regras de API. Revisor da estrutura do código: Verifica nomes, responsabilidades de arquivos e funções, comentários e legibilidade. Revisor de testes: Avalia se os testes detectariam um comportamento ausente ou uma regressão. Também verifica esperas por condições, limpeza e evidências de verificação. Revisor de documentação e tarefas: Confere se a documentação corresponde ao código, se as tarefas estão completas e se as verificações declaradas têm evidências. As revisões completas de implementação rodam em paralelo. Cada especificação alterada tem seu próprio revisor de requisitos. Arquitetura, testes e documentação têm revisores separados. Uma mudança em duas especificações recebe, portanto, cinco agentes de revisão completa. Apontamentos bloqueantes impedem a aceitação do trabalho. O agente que implementa corrige os problemas ou explica por que um apontamento está incorreto. Um revisor posterior confere essa resolução e as alterações seguintes. Uma revisão que não pôde rodar não é considerada aprovada. Verificações automáticas e restores reais A revisão independente é complementada por verificações automáticas rigorosas. golangci-lint e nosso analisador de arquitetura verificam as dependências do backend, os limites dos módulos e as regras de migração. As verificações de API validam os contratos OpenAPI e o código gerado. O frontend verifica TypeScript, React, importações entre camadas, estilos e localização. Ruff e ty verificam formatação, regras de código e tipos do Python. ShellCheck verifica scripts de shell, e actionlint verifica os fluxos do GitHub Actions. Os hooks de pré-commit verificam os arquivos afetados do backend, frontend e Python sem reescrevê-los. A análise estática também roda no CI. Os testes verificam comportamentos reais. O backend é testado pela API da aplicação, e os mecanismos de banco de dados são verificados com bancos reais em contêineres. Os cenários de ponta a ponta criam backups, fazem o restore e verificam os dados restaurados. Outros testes cobrem atualizações, telas do frontend e fluxos no navegador com comparações visuais. As verificações são escolhidas conforme a mudança. As suítes obrigatórias de publicação rodam em amd64 e arm64. O agente que implementa executa os analisadores e os testes pertinentes antes da revisão. Os revisores inspecionam as evidências sem executar esses comandos novamente. Antes da publicação, CodeQL e Semgrep analisam o código, Gitleaks procura segredos e as dependências são verificadas para detectar vulnerabilidades. Trivy analisa as imagens de contêiner e os Dockerfiles. As verificações obrigatórias de CI precisam passar antes da publicação.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "O Databasus tem uma comunidade?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Sim. A comunidade do Databasus conversa nos chats do Telegram (https://t.me/databasus_community) e Discord (https://databasus.com/discord). Lá você pode tirar dúvidas, contar como usa o Databasus, discutir funcionalidades e ficar sabendo das novas versões antes de todo mundo. Escolha o aplicativo que você já usa.",
                 },
               },
             ],
@@ -324,11 +342,6 @@ export default function FAQPage() {
                   com milhares de testes e casos-limite por trás
                 </li>
                 <li>
-                  Funcionam com bases de dados remotas, incluindo serviços
-                  gerenciados como Amazon RDS e Google Cloud SQL, que expõem o
-                  protocolo de replicação mas proíbem instalar software no host
-                </li>
-                <li>
                   Dão perda de dados quase nula, permitindo restaurar para
                   qualquer segundo entre backups
                 </li>
@@ -400,115 +413,145 @@ export default function FAQPage() {
                 funcionando por muito tempo, então nada quebra.
               </p>
 
+              <h2 id="ai-usage">Como a IA é usada no desenvolvimento do Databasus?</h2>
+
               <p>
-                Você pode ler o raciocínio completo nos registros de decisão de
-                arquitetura:{" "}
-                <a
-                  href="https://github.com/databasus/databasus/blob/main/adr/0008-why-pg17-native-backups-with-mandatory-wal-summary.md"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ADR-0008: PG17-native backups with mandatory WAL summary
-                </a>{" "}
-                e{" "}
-                <a
-                  href="https://github.com/databasus/databasus/blob/main/adr/0009-why-remote-physical-backups-instead-of-agents.md"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ADR-0009: remote physical backups instead of agents
+                A IA nos ajuda a desenvolver o Databasus, do planejamento e da implementação aos testes e à
+                documentação. As pessoas definem o rumo e tomam as decisões finais.{" "}
+                <strong>Uma pessoa lê cada linha de código antes de integrar uma mudança.</strong>
+              </p>
+
+              <p>
+                Usamos desenvolvimento baseado em especificações (SDD) com{" "}
+                <a href="https://github.com/databasus/databasus/tree/main/openspec">OpenSpec</a> para definir o
+                comportamento antes da implementação.
+              </p>
+
+              <h3 id="ai-review-hooks">Revisão independente em cada etapa</h3>
+
+              <p>
+                Os hooks automáticos iniciam sessões de revisão separadas com acesso somente para leitura ao
+                repositório. Cada agente inspeciona o código pertinente e apresenta seus próprios apontamentos.
+                O agente que implementa não pode aprovar o próprio trabalho.
+              </p>
+
+              <p>
+                A revisão começa antes da implementação. Agentes de planejamento separados procuram soluções
+                mais simples, verificam os nomes propostos e avaliam o projeto técnico. Também conferem se os
+                requisitos e as tarefas de verificação estão de acordo.
+              </p>
+
+              <ul>
+                <li>
+                  <strong>Revisor de código:</strong> Procura bugs, casos extremos esquecidos, falhas no
+                  tratamento de erros, condições de corrida, vazamentos de recursos e problemas de segurança.
+                </li>
+                <li>
+                  <strong>Revisor de requisitos:</strong> Localiza a implementação e os testes de cada
+                  requisito. Verifica se os testes demonstram o comportamento prometido.
+                </li>
+                <li>
+                  <strong>Revisor de arquitetura:</strong> Verifica os limites dos módulos, a direção das
+                  dependências, a responsabilidade pelos dados, as migrações e as regras de API.
+                </li>
+                <li>
+                  <strong>Revisor da estrutura do código:</strong> Verifica nomes, responsabilidades de arquivos
+                  e funções, comentários e legibilidade.
+                </li>
+                <li>
+                  <strong>Revisor de testes:</strong> Avalia se os testes detectariam um comportamento ausente
+                  ou uma regressão. Também verifica esperas por condições, limpeza e evidências de verificação.
+                </li>
+                <li>
+                  <strong>Revisor de documentação e tarefas:</strong> Confere se a documentação corresponde ao
+                  código, se as tarefas estão completas e se as verificações declaradas têm evidências.
+                </li>
+              </ul>
+
+              <p>
+                As revisões completas de implementação rodam em paralelo. Cada especificação alterada tem seu
+                próprio revisor de requisitos. Arquitetura, testes e documentação têm revisores separados. Uma
+                mudança em duas especificações recebe, portanto, cinco agentes de revisão completa.
+              </p>
+
+              <p>
+                <strong>Apontamentos bloqueantes impedem a aceitação do trabalho.</strong> O agente que
+                implementa corrige os problemas ou explica por que um apontamento está incorreto. Um revisor
+                posterior confere essa resolução e as alterações seguintes. Uma revisão que não pôde rodar não é
+                considerada aprovada.
+              </p>
+
+              <p>
+                <a href="https://github.com/databasus/databasus/blob/main/.agent-hooks/review_gate.py">
+                  Implementação dos hooks de revisão
+                </a>
+                {" · "}
+                <a href="https://github.com/databasus/databasus/tree/main/.agent-hooks">
+                  Instruções dos revisores
+                </a>
+              </p>
+
+              <h3 id="ai-linting">Verificações automáticas e restores reais</h3>
+
+              <p>
+                A revisão independente é complementada por verificações automáticas rigorosas. golangci-lint e
+                nosso analisador de arquitetura verificam as dependências do backend, os limites dos módulos e
+                as regras de migração. As verificações de API validam os contratos OpenAPI e o código gerado. O
+                frontend verifica TypeScript, React, importações entre camadas, estilos e localização.
+              </p>
+
+              <p>
+                Ruff e ty verificam formatação, regras de código e tipos do Python. ShellCheck verifica scripts
+                de shell, e actionlint verifica os fluxos do GitHub Actions. Os hooks de pré-commit verificam os
+                arquivos afetados do backend, frontend e Python sem reescrevê-los. A análise estática também
+                roda no CI.
+              </p>
+
+              <p>
+                <a href="https://github.com/databasus/databasus/blob/main/mise-tasks/backend/lint">
+                  Análise do backend
+                </a>
+                {" · "}
+                <a href="https://github.com/databasus/databasus/blob/main/frontend/lint/check.sh">
+                  Análise do frontend
+                </a>
+                {" · "}
+                <a href="https://github.com/databasus/databasus/blob/main/scripts/python_quality.py">
+                  Verificações de Python
+                </a>
+              </p>
+
+              <p>
+                Os testes verificam comportamentos reais. O backend é testado pela API da aplicação, e os
+                mecanismos de banco de dados são verificados com bancos reais em contêineres. Os cenários de
+                ponta a ponta criam backups, fazem o restore e verificam os dados restaurados. Outros testes
+                cobrem atualizações, telas do frontend e fluxos no navegador com comparações visuais.
+              </p>
+
+              <p>
+                As verificações são escolhidas conforme a mudança. As suítes obrigatórias de publicação rodam em
+                amd64 e arm64. O agente que implementa executa os analisadores e os testes pertinentes antes da
+                revisão. Os revisores inspecionam as evidências sem executar esses comandos novamente.
+              </p>
+
+              <p>
+                <a href="https://github.com/databasus/databasus/blob/main/docs/testing.md">
+                  Estratégia de testes e comandos
+                </a>
+              </p>
+
+              <p>
+                Antes da publicação, CodeQL e Semgrep analisam o código, Gitleaks procura segredos e as
+                dependências são verificadas para detectar vulnerabilidades. Trivy analisa as imagens de
+                contêiner e os Dockerfiles.
+              </p>
+
+              <p>
+                <strong>As verificações obrigatórias de CI precisam passar antes da publicação.</strong>{" "}
+                <a href={`${getLocalizedHref("pt", "security")}#security-and-reliability-engineering`}>
+                  Segurança e confiabilidade
                 </a>
                 .
-              </p>
-
-              <h2 id="ai-usage">
-                Como a IA é usada no desenvolvimento do Databasus?
-              </h2>
-
-              <p>
-                Surgiram perguntas em issues e discussões sobre o uso de IA no
-                desenvolvimento do projeto. Como o projeto se foca em segurança,
-                confiabilidade e uso em produção, é importante explicar como a
-                IA entra no processo de desenvolvimento.
-              </p>
-
-              <p>
-                <strong>A IA é usada como auxiliar para:</strong>
-              </p>
-
-              <ul>
-                <li>
-                  Verificação da qualidade do código e busca de vulnerabilidades
-                </li>
-                <li>
-                  Limpeza e melhoria da documentação, dos comentários e do
-                  código
-                </li>
-                <li>Assistência durante o desenvolvimento</li>
-                <li>
-                  Dupla verificação de PRs e commits depois da revisão humana
-                </li>
-              </ul>
-
-              <p>
-                <strong>A IA NÃO é usada para:</strong>
-              </p>
-
-              <ul>
-                <li>Escrever código inteiro</li>
-                <li>Abordagem de &quot;vibe code&quot;</li>
-                <li>Código sem verificação linha a linha por uma pessoa</li>
-                <li>Código sem testes</li>
-              </ul>
-
-              <p>
-                <strong>O projeto tem:</strong>
-              </p>
-
-              <ul>
-                <li>
-                  Cobertura de testes sólida (testes unitários e de integração)
-                </li>
-                <li>
-                  Automação de pipeline de CI/CD com testes e linting para
-                  garantir a qualidade do código
-                </li>
-                <li>
-                  Verificação por desenvolvedores experientes, com experiência
-                  em projetos grandes e seguros
-                </li>
-              </ul>
-
-              <p>
-                Então a IA é apenas uma assistente e uma ferramenta para
-                aumentar a produtividade e garantir a qualidade do código. O
-                trabalho é feito por desenvolvedores.
-              </p>
-
-              <p>
-                Além disso, é importante notar que não diferenciamos entre
-                código humano ruim e vibe code de IA. Há requisitos rígidos para
-                qualquer código ser integrado, para manter a base de código
-                sustentável.
-              </p>
-
-              <p>
-                Mesmo código escrito manualmente por uma pessoa não tem garantia
-                de ser aceito. Vibe code não é permitido de forma alguma, e
-                todos esses PRs são rejeitados por padrão (veja o{" "}
-                <a href="/contribute">guia de contribuição</a>).
-              </p>
-
-              <p>
-                Também damos atenção à resolução rápida de issues e ao{" "}
-                <a
-                  href="https://github.com/databasus/databasus?tab=security-ov-file#readme"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  reporte de vulnerabilidades
-                </a>{" "}
-                de segurança.
               </p>
 
               <h2 id="backup-databasus">
@@ -516,76 +559,128 @@ export default function FAQPage() {
               </h2>
 
               <p>
-                Se você quiser fazer uma cópia de segurança da sua instância do
-                Databasus (incluindo todas as configurações, bases de dados e
-                credenciais), siga estes passos:
+                O Databasus foi feito para continuar recuperável mesmo que o próprio servidor seja perdido ou corrompido.
+                Ele pode fazer backup da própria base de dados interna:
+                contas, configurações, as credenciais criptografadas das suas
+                bases de dados, dos armazenamentos e dos canais de notificação,
+                os agendamentos e o catálogo de backups. Esse backup vem ativado por padrão.
               </p>
 
-              <ol>
-                <li>
-                  Vá a <code>/opt/databasus</code> (ou à pasta onde instalou o
-                  Databasus)
-                </li>
-                <li>
-                  Entre no diretório <code>databasus-data</code>
-                </li>
-              </ol>
+              <p>
+                Uma cópia criptografada com a chave mestra vai para os mesmos armazenamentos dos backups das suas bases de dados, então não há nada para configurar. Para deixar alguns armazenamentos de fora, exclua-os em{" "}
+                <strong>Databasus settings → Databasus backups</strong>
+                . Para escolher os armazenamentos você mesmo, desative lá “Back up to every storage”.
+              </p>
 
               <p>
-                <strong>Você precisa guardar:</strong>
+                O backup do Databasus não contém a chave mestra nem os arquivos
+                de backup das suas bases de dados, que ficam nos próprios
+                armazenamentos. <strong>Guarde a chave mestra à
+                parte.</strong>{" "}
+                O Databasus pede que você a baixe no primeiro acesso, e a chave
+                também é o arquivo <code>./databasus-data/secret.key</code> no
+                host.
+                Guarde-a como os códigos de recuperação da autenticação em dois fatores: em um lugar seguro e fora do servidor do Databasus.
               </p>
 
               <ul>
                 <li>
-                  <code>secret.key</code> — chave de criptografia das suas
-                  credenciais
+                  <strong>Escolha um armazenamento remoto.</strong> Um
+                  armazenamento local no mesmo servidor se perde junto com esse
+                  servidor.
                 </li>
                 <li>
-                  <code>/pgdata</code> — base de dados PostgreSQL interna do
-                  Databasus, que contém todas as suas configurações e os
-                  metadados dos backups
-                </li>
-              </ul>
-
-              <p>
-                Se você usa armazenamento local para os backups, também pode
-                guardar a pasta <code>backups</code>.
-              </p>
-
-              <p>
-                <strong>Importante:</strong> há dois cenários diferentes de
-                recuperação:
-              </p>
-
-              <ul>
-                <li>
-                  <strong>
-                    Recuperar backups sem a interface do Databasus:
-                  </strong>{" "}
-                  você pode recuperar os backups das suas bases usando apenas o{" "}
-                  <code>secret.key</code>, sem precisar do Databasus nem dos
-                  seus dados internos. Veja o{" "}
-                  <a href="/pt/how-to-recover-without-databasus">
-                    guia de recuperação manual
+                  <strong>Alertas.</strong> O Databasus mostra um aviso quando
+                  um backup do Databasus falha, é salvo só em parte dos
+                  armazenamentos, para ou está atrasado, ou seja, nenhuma cópia
+                  deu certo 15 minutos depois de uma execução agendada. Os
+                  mesmos alertas são enviados por e-mail pelo{" "}
+                  <a href={`${getLocalizedHref("pt", "advanced-config")}#email-smtp`}>
+                  servidor de e-mail da instância
                   </a>{" "}
-                  para instruções detalhadas.
+                  quando ele está configurado.
+                </li>
+              </ul>
+
+              <h3 id="recover-databasus">
+                Como recuperar o Databasus a partir de um backup do Databasus?
+              </h3>
+
+              <p>
+                Você precisa de duas coisas: um arquivo de backup do Databasus
+                (<code>.dbbackup</code>), baixado do histórico ou pego direto do
+                armazenamento, e a chave mestra da instalação que o criou.{" "}
+                <strong>
+                A recuperação só funciona exatamente na mesma versão do
+                Databasus, incluindo o patch.
+                </strong>{" "}
+                Em qualquer outra versão, o Databasus recusa e informa qual
+                versão iniciar: recupere nessa versão e depois atualize
+                normalmente.
+              </p>
+
+              <p>
+                <strong>Pare a instalação antiga antes de recuperar.</strong> A
+                instalação recuperada inicia na hora os backups, as notificações
+                e as gravações nos armazenamentos, então duas instalações
+                rodando ao mesmo tempo gravariam nos mesmos armazenamentos e
+                bancos de dados.
+              </p>
+
+              <p>
+                <strong>Opção 1: arquivos na inicialização.</strong> Use em um
+                servidor novo. Coloque os dois arquivos no diretório de dados
+                montado, por exemplo <code>./databasus-data/recovery/</code>, e
+                inicie a imagem da versão que criou o backup com duas
+                configurações a mais. Troque <code>&lt;version&gt;</code> por
+                essa versão:
+              </p>
+
+              <div className="relative my-6">
+                <pre className="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100">
+                  <code>{startupRecoveryCommand}</code>
+                </pre>
+                <div className="absolute right-2 top-2">
+                  <CopyButton lang="pt" text={startupRecoveryCommand} />
+                </div>
+              </div>
+
+              <ul>
+                <li>
+                  Se você já iniciou o Databasus normalmente neste servidor, mas
+                  não criou nenhuma conta nem mudou nenhuma configuração, não
+                  precisa apagar os dados dele. Pare-o, adicione os dois
+                  arquivos e as duas configurações e inicie-o de novo.
                 </li>
                 <li>
-                  <strong>
-                    Restaurar a interface do Databasus e todas as configurações:
-                  </strong>{" "}
-                  se você quiser restaurar a interface do Databasus com todas as
-                  suas configurações, backups agendados e histórico de backups,
-                  precisa guardar tanto o <code>secret.key</code> quanto a pasta{" "}
-                  <code>/pgdata</code> (que contém os metadados de criptografia
-                  e todas as configurações do Databasus).
+                  A recuperação na inicialização nunca substitui uma instalação
+                  que já tem pelo menos uma conta, nem uma que tem outros dados
+                  de usuários ou configurações alteradas. Nesse caso, o
+                  Databasus não inicia. O log diz que a recuperação não rodou,
+                  por quê, que a instalação atual ficou como estava e o que
+                  fazer em seguida. Para iniciar a instalação atual, remova as
+                  duas configurações ou use o envio pela interface.
+                </li>
+                <li>
+                  Depois de uma recuperação bem-sucedida, os arquivos e as
+                  configurações podem ficar onde estão. O Databasus guarda o
+                  SHA-256 do arquivo aplicado, então reinicializações e
+                  atualizações futuras o ignoram e avisam isso no log, mesmo que
+                  o arquivo tenha sido renomeado. Um arquivo diferente no mesmo
+                  caminho não é ignorado.
                 </li>
               </ul>
 
               <p>
-                <strong>Para restaurar o Databasus em outro servidor:</strong>{" "}
-                basta recriar a estrutura da pasta <code>databasus-data</code>{" "}
-                com os dados guardados e iniciar o Databasus.
+                <strong>Opção 2: envio pela interface.</strong> Use em uma
+                instalação que já está rodando. Em uma instalação nova, primeiro
+                faça o cadastro. Abra{" "}
+                <strong>Databasus settings → Databasus backups</strong>, escolha
+                o arquivo de backup e cole ou digite a chave mestra da
+                instalação que o criou.
+                Tudo na instalação atual é substituído: contas, configurações
+                e o catálogo de backups. Depois, entre com uma conta que está
+                no backup.
               </p>
 
               <h2 id="oss-programs">
@@ -645,15 +740,29 @@ export default function FAQPage() {
                 loading="lazy"
               />
 
+              <h2 id="community">O Databasus tem uma comunidade?</h2>
+
               <p>
-                Mesmo com acesso a esses programas, o Databasus mantém regras
-                rígidas de uso de IA, como descrito na{" "}
-                <a href="#ai-usage">seção sobre uso de IA</a>. Todo o código
-                exige verificação humana linha a linha, cobertura de testes
-                completa e revisão por desenvolvedores experientes. Vibe coding
-                não é permitido. A IA continua sendo uma ferramenta para
-                desenvolvedores — não um substituto do julgamento humano.
+                Sim. A comunidade do Databasus conversa nos chats do{" "}
+                <a
+                  href="https://t.me/databasus_community"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Telegram
+                </a>{" "}
+                e{" "}
+                <a
+                  href="/discord"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Discord
+                </a>
+                . Lá você pode tirar dúvidas, contar como usa o Databasus, discutir funcionalidades e ficar sabendo das novas versões antes de todo mundo.
               </p>
+
+              <p>Escolha o aplicativo que você já usa.</p>
             </article>
           </div>
         </main>

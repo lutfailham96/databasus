@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatNumber } from '../i18n/formatNumber';
-import { formatBytes } from './formatBytes';
+import { formatNumber } from '@/shared/i18n/formatNumber';
+import { formatBytes } from '@/shared/lib/formatBytes';
 
 const formatEnglishNumber = (value: number, options?: Intl.NumberFormatOptions) =>
   formatNumber(value, 'en', options);
@@ -15,6 +15,8 @@ describe('formatBytes', () => {
     [1024 ** 2 - 1, '1,024 KB'],
     [1024 ** 2, '1 MB'],
     [16 * 1024 ** 2, '16 MB'],
+    [99.5 * 1024 ** 2, '99.5 MB'],
+    [100.8 * 1024 ** 2, '101 MB'],
     [1024 ** 3, '1 GB'],
     [3.4 * 1024 ** 3, '3.4 GB'],
     [1024 ** 4, '1 TB'],

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { OG_LOCALES, getLanguageAlternates, getLocalizedUrl } from "@/app/i18n";
+import { OG_LOCALES, getLanguageAlternates, getLocalizedHref, getLocalizedUrl } from "@/app/i18n";
 import DocsNavbarComponent from "@/app/components/DocsNavbarComponent";
 import DocsSidebarComponent from "@/app/components/DocsSidebarComponent";
 import DocTableOfContentComponent from "@/app/components/DocTableOfContentComponent";
+import { CopyButton } from "@/app/components/CopyButton";
 
 export const metadata: Metadata = {
   title: "常见问题 FAQ | Databasus",
@@ -40,6 +41,15 @@ export const metadata: Metadata = {
 };
 
 export default function FAQPage() {
+  const startupRecoveryCommand = `docker run -d \\
+  --name databasus \\
+  -p 4005:4005 \\
+  -v ./databasus-data:/databasus-data \\
+  -e RECOVERY_DUMP_PATH=/databasus-data/recovery/backup.dbbackup \\
+  -e RECOVERY_MASTER_KEY_PATH=/databasus-data/recovery/master.key \\
+  --restart unless-stopped \\
+  databasus/databasus:<version>`;
+
   return (
     <>
       {/* JSON-LD Structured Data */}
@@ -71,7 +81,7 @@ export default function FAQPage() {
                 name: "物理备份和 PITR（时间点恢复）备份是如何工作的？",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus 从自己的主机远程执行物理备份，通过标准复制协议连接你的 PostgreSQL，因此数据库服务器上无需安装任何软件。封闭网络中的数据库可以通过 SSH 隧道访问。物理备份使用 PostgreSQL 17 的原生工具链：通过 pg_basebackup 做全量备份，通过由服务端 WAL 摘要 (summarize_wal = on) 驱动的 pg_basebackup --incremental 做块级增量备份，并通过 pg_receivewal 做持续 WAL 流式传输。物理备份要求 PostgreSQL 17 或更新版本；更早的版本使用逻辑 pg_dump 备份。要恢复到某个时间点，pg_combinebackup 会从全量备份及其增量链重建可运行的数据目录，然后 PostgreSQL 重放 WAL 到你选择的目标时间，可以恢复到两次备份之间的任意一秒。Databasus 界面提供恢复到主机或 Docker 数据库的分步指引：既可以用现成脚本把恢复变成一条命令，也可以自己下载备份并重建全量、增量和 WAL 的链条。增量和 WAL 是可选的：可以只做全量备份，WAL 不是必需的。我们使用 PostgreSQL 17 原生备份，因为它复用 PostgreSQL 自身久经考验的备份机制而不是重新造轮子，支持包括 RDS 和 Cloud SQL 在内的托管服务等远程数据库，并提供接近零的数据丢失。",
+                  text: "Databasus 从自己的主机远程执行物理备份，通过标准复制协议连接你的 PostgreSQL，因此数据库服务器上无需安装任何软件。封闭网络中的数据库可以通过 SSH 隧道访问。物理备份使用 PostgreSQL 17 的原生工具链：通过 pg_basebackup 做全量备份，通过由服务端 WAL 摘要 (summarize_wal = on) 驱动的 pg_basebackup --incremental 做块级增量备份，并通过 pg_receivewal 做持续 WAL 流式传输。物理备份要求 PostgreSQL 17 或更新版本；更早的版本使用逻辑 pg_dump 备份。要恢复到某个时间点，pg_combinebackup 会从全量备份及其增量链重建可运行的数据目录，然后 PostgreSQL 重放 WAL 到你选择的目标时间，可以恢复到两次备份之间的任意一秒。Databasus 界面提供恢复到主机或 Docker 数据库的分步指引：既可以用现成脚本把恢复变成一条命令，也可以自己下载备份并重建全量、增量和 WAL 的链条。增量和 WAL 是可选的：可以只做全量备份，WAL 不是必需的。我们使用 PostgreSQL 17 原生备份，因为它复用 PostgreSQL 自身久经考验的备份机制而不是重新造轮子，并提供接近零的数据丢失。",
                 },
               },
               {
@@ -84,18 +94,10 @@ export default function FAQPage() {
               },
               {
                 "@type": "Question",
-                name: "Databasus 开发中如何使用 AI？",
-                acceptedAnswer: {
-                  "@type": "Answer",
-                  text: "AI 被用作辅助工具：验证代码质量和搜索漏洞、清理和改进文档、开发过程中的辅助，以及在人工审查后复查 PR。AI 不用于编写全部代码、vibe code 方式、未经逐行验证的代码或没有测试的代码。项目有扎实的测试覆盖、CI/CD 流水线自动化和经验丰富的开发者验证。AI 只是助手，工作由开发者完成。",
-                },
-              },
-              {
-                "@type": "Question",
                 name: "如何备份 Databasus 自身？",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "要备份 Databasus，进入 /opt/databasus（或你安装它的目录），然后进入 databasus-data 目录。需要备份 secret.key 文件（凭据的加密密钥）和 /pgdata 文件夹（包含配置和备份元数据的内部数据库）。有两种恢复场景：1) 只用 secret.key 就能恢复数据库备份，不需要 Databasus 界面（见手动恢复指南）；2) 要恢复带有全部配置和历史记录的 Databasus 界面，需要 secret.key 和 /pgdata 文件夹两者。恢复时，在另一台服务器上重建这个文件夹结构即可。",
+                  text: "Databasus 的设计目标是：即使自身所在的服务器丢失或损坏，也能恢复。它可以备份自己的内部数据库：账号、设置、数据库、存储和通知渠道的加密凭据、备份计划以及备份清单。此备份默认开启。用主密钥加密的副本会保存到与你的数据库备份相同的存储中，无需任何配置。如果不想备份到某些存储，可以在Databasus settings → Databasus backups中排除它们。如果想自己选择存储，请在那里关闭“Back up to every storage”。备份文件既不包含主密钥，也不包含你的数据库的备份文件，所以请单独保存主密钥：Databasus 会请你下载它，它也是主机上的 ./databasus-data/secret.key。请像保管双重验证的恢复码一样保管它：放在安全的地方，不要放在 Databasus 服务器上。恢复需要备份文件、对应的主密钥以及完全相同的 Databasus 版本，补丁版本也要一致。一种方式是把两个文件放进挂载的数据目录，在一台没有账号、也没改过设置的服务器上用 RECOVERY_DUMP_PATH 和 RECOVERY_MASTER_KEY_PATH 启动 Databasus；另一种方式是在 Databasus settings → Databasus backups 中上传文件并粘贴密钥，这会替换当前安装。恢复前请先停止旧的安装。恢复后的安装会立即开始备份、发送通知并写入存储，如果两个安装同时运行，它们会写入同一批存储和数据库。",
                 },
               },
               {
@@ -103,7 +105,23 @@ export default function FAQPage() {
                 name: "Databasus 如何获得 Anthropic 和 OpenAI 开源项目计划的支持？",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "2026 年 3 月，Databasus 同时被 Anthropic 的 Claude for Open Source 和 OpenAI 的 Codex for Open Source 计划接纳。获得这些计划的支持是一个可靠性信号：项目经过独立评估，被行业领导者认可为值得支持的关键开源基础设施。尽管能使用最好的 AI 工具，Databasus 仍保持严格的 AI 使用规则：不允许 vibe coding，所有贡献都要求逐行人工验证和完整的测试覆盖。",
+                  text: "2026 年 3 月，Databasus 同时被 Anthropic 的 Claude for Open Source 和 OpenAI 的 Codex for Open Source 计划接纳。获得这些计划的支持是一个可靠性信号：项目经过独立评估，被行业领导者认可为值得支持的关键开源基础设施。",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Databasus 开发中如何使用 AI？",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "AI 帮助我们开发 Databasus，参与规划、实现、测试和文档工作。开发者确定方向并做出最终决定。 合并变更前，开发者会逐行阅读代码。 我们使用 OpenSpec 进行规格驱动开发（SDD），在实现前约定行为。 每个阶段都有独立审查 自动钩子启动独立的审查会话，对仓库的访问权限为只读。每个代理自行检查相关代码，给出自己的审查结果。执行实现的代理不能批准自己的工作。 审查在实现前就开始了。独立的规划审查代理寻找更简单的方案，检查拟定的名称并评估设计。它们还检查需求与验证任务是否一致。 代码审查代理：查找缺陷、遗漏的边界情况、错误处理问题、竞态条件、资源泄漏和安全问题。 需求审查代理：找到每项需求对应的实现和测试，检查测试是否真正证明了承诺的行为。 架构审查代理：检查模块边界、依赖方向、数据归属、迁移和 API 规则。 代码结构审查代理：检查命名、文件和函数的职责、注释以及可读性。 测试审查代理：评估测试能否发现行为缺失或回归问题，还检查条件等待、清理和验证证据。 文档和任务审查代理：检查文档是否与代码一致、任务是否完成，以及所声称的检查是否有证据支持。 完整的实现审查并行运行。每项修改后的规格说明都有自己的需求审查代理。架构、测试和文档也各有独立代理。因此，涉及两项规格说明的变更会有五个完整审查代理。 阻塞性问题会阻止工作被接受。 执行实现的代理修复问题，或解释某项审查意见为何有误。后续审查代理检查处理结果和之后的修改。未能运行的审查不算通过。 自动检查与真实恢复 独立审查还配有严格的自动检查。golangci-lint 和项目自有的架构检查工具检查后端依赖、模块边界和迁移规则。API 检查验证 OpenAPI 契约和生成代码。前端检查 TypeScript、React、分层导入、样式和本地化。 Ruff 和 ty 检查 Python 的格式、代码规则和类型。ShellCheck 检查 shell 脚本，actionlint 检查 GitHub Actions 工作流。提交前的钩子检查涉及的后端、前端和 Python 文件，不改写文件。CI 也会运行静态检查。 测试检查真实行为。后端测试通过应用的 API 操作，数据库引擎使用真实的数据库容器进行测试。端到端场景创建备份、执行恢复并检查恢复后的数据。其他测试覆盖升级、前端页面和浏览器操作流程，包括视觉对比。 检查范围取决于变更内容。发布前，在 amd64 和 arm64 上运行必需的测试套件。执行实现的代理在审查前运行所需的静态检查和测试。审查代理检查证据，不重复运行这些命令。 发布前，CodeQL 和 Semgrep 分析代码，Gitleaks 扫描密钥等敏感信息，依赖检查查找漏洞。Trivy 扫描容器镜像和 Dockerfile。 发布前必须通过所有必需的 CI 检查。",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Databasus 有社区吗？",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "有。Databasus 社区在 Telegram（https://t.me/databasus_community）和 Discord（https://databasus.com/discord）群里交流。你可以在那里提问、分享你使用 Databasus 的方式、讨论功能，并第一时间了解新版本。选择你已经在用的应用即可。",
                 },
               },
             ],
@@ -296,10 +314,6 @@ export default function FAQPage() {
                   自身的备份机制而不是重新发明，你得到的是背后有数千个测试和边界用例保障、久经考验的内部实现
                 </li>
                 <li>
-                  它适用于远程数据库，包括 Amazon RDS 和 Google Cloud SQL
-                  这类暴露复制协议但禁止在主机上安装软件的托管服务
-                </li>
-                <li>
                   它带来接近零的数据丢失，可以恢复到两次备份之间的任意一秒
                 </li>
               </ul>
@@ -353,156 +367,214 @@ export default function FAQPage() {
                 及之前的版本中仍然可用，并会长期继续工作，所以不会有任何东西坏掉。
               </p>
 
-              <p>
-                完整的论证可以在架构决策记录中查看：{" "}
-                <a
-                  href="https://github.com/databasus/databasus/blob/main/adr/0008-why-pg17-native-backups-with-mandatory-wal-summary.md"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ADR-0008: PG17-native backups with mandatory WAL summary
-                </a>{" "}
-                和{" "}
-                <a
-                  href="https://github.com/databasus/databasus/blob/main/adr/0009-why-remote-physical-backups-instead-of-agents.md"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  ADR-0009: remote physical backups instead of agents
-                </a>
-                。
-              </p>
-
               <h2 id="ai-usage">Databasus 开发中如何使用 AI？</h2>
 
               <p>
-                在 issue 和讨论中，有人问到项目开发中的 AI
-                使用情况。由于项目聚焦于安全性、可靠性和生产环境使用，有必要说明
-                AI 在开发流程中是如何使用的。
+                AI 帮助我们开发 Databasus，参与规划、实现、测试和文档工作。开发者确定方向并做出最终决定。{" "}
+                <strong>合并变更前，开发者会逐行阅读代码。</strong>
               </p>
 
               <p>
-                <strong>AI 被用作以下工作的辅助：</strong>
+                我们使用 <a href="https://github.com/databasus/databasus/tree/main/openspec">OpenSpec</a>{" "}
+                进行规格驱动开发（SDD），在实现前约定行为。
               </p>
 
-              <ul>
-                <li>验证代码质量和搜索漏洞</li>
-                <li>清理和改进文档、注释和代码</li>
-                <li>开发过程中的辅助</li>
-                <li>在人工审查之后复查 PR 和提交</li>
-              </ul>
+              <h3 id="ai-review-hooks">每个阶段都有独立审查</h3>
 
               <p>
-                <strong>AI 不用于：</strong>
+                自动钩子启动独立的审查会话，对仓库的访问权限为只读。每个代理自行检查相关代码，给出自己的审查结果。执行实现的代理不能批准自己的工作。
               </p>
 
-              <ul>
-                <li>编写全部代码</li>
-                <li>&quot;Vibe code&quot; 方式</li>
-                <li>未经人工逐行验证的代码</li>
-                <li>没有测试的代码</li>
-              </ul>
-
               <p>
-                <strong>项目具备：</strong>
+                审查在实现前就开始了。独立的规划审查代理寻找更简单的方案，检查拟定的名称并评估设计。它们还检查需求与验证任务是否一致。
               </p>
 
               <ul>
-                <li>扎实的测试覆盖（包括单元测试和集成测试）</li>
-                <li>带测试和 lint 的 CI/CD 流水线自动化，保证代码质量</li>
-                <li>由在大型安全项目中经验丰富的开发者进行验证</li>
+                <li>
+                  <strong>代码审查代理：</strong>{" "}
+                  查找缺陷、遗漏的边界情况、错误处理问题、竞态条件、资源泄漏和安全问题。
+                </li>
+                <li>
+                  <strong>需求审查代理：</strong>{" "}
+                  找到每项需求对应的实现和测试，检查测试是否真正证明了承诺的行为。
+                </li>
+                <li>
+                  <strong>架构审查代理：</strong> 检查模块边界、依赖方向、数据归属、迁移和 API 规则。
+                </li>
+                <li>
+                  <strong>代码结构审查代理：</strong> 检查命名、文件和函数的职责、注释以及可读性。
+                </li>
+                <li>
+                  <strong>测试审查代理：</strong>{" "}
+                  评估测试能否发现行为缺失或回归问题，还检查条件等待、清理和验证证据。
+                </li>
+                <li>
+                  <strong>文档和任务审查代理：</strong>{" "}
+                  检查文档是否与代码一致、任务是否完成，以及所声称的检查是否有证据支持。
+                </li>
               </ul>
 
               <p>
-                所以 AI
-                只是开发者用来提高生产力和保证代码质量的助手和工具。工作由开发者完成。
+                完整的实现审查并行运行。每项修改后的规格说明都有自己的需求审查代理。架构、测试和文档也各有独立代理。因此，涉及两项规格说明的变更会有五个完整审查代理。
               </p>
 
               <p>
-                另外需要指出的是，我们并不区分糟糕的人写代码和 AI vibe
-                code。任何代码要被合并都有严格的要求，以保持代码库可维护。
+                <strong>阻塞性问题会阻止工作被接受。</strong>{" "}
+                执行实现的代理修复问题，或解释某项审查意见为何有误。后续审查代理检查处理结果和之后的修改。未能运行的审查不算通过。
               </p>
 
               <p>
-                即使代码是人手动写的，也不保证会被合并。Vibe code
-                完全不被允许，此类 PR 默认全部拒绝（见
-                <a href="/contribute">贡献指南</a>）。
-              </p>
-
-              <p>
-                我们同样重视快速的 issue 处理和安全
-                <a
-                  href="https://github.com/databasus/databasus?tab=security-ov-file#readme"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  漏洞报告
+                <a href="https://github.com/databasus/databasus/blob/main/.agent-hooks/review_gate.py">
+                  审查钩子的实现
                 </a>
-                。
+                {" · "}
+                <a href="https://github.com/databasus/databasus/tree/main/.agent-hooks">审查代理的指令</a>
+              </p>
+
+              <h3 id="ai-linting">自动检查与真实恢复</h3>
+
+              <p>
+                独立审查还配有严格的自动检查。golangci-lint
+                和项目自有的架构检查工具检查后端依赖、模块边界和迁移规则。API 检查验证 OpenAPI
+                契约和生成代码。前端检查 TypeScript、React、分层导入、样式和本地化。
+              </p>
+
+              <p>
+                Ruff 和 ty 检查 Python 的格式、代码规则和类型。ShellCheck 检查 shell 脚本，actionlint 检查
+                GitHub Actions 工作流。提交前的钩子检查涉及的后端、前端和 Python 文件，不改写文件。CI
+                也会运行静态检查。
+              </p>
+
+              <p>
+                <a href="https://github.com/databasus/databasus/blob/main/mise-tasks/backend/lint">
+                  后端静态检查
+                </a>
+                {" · "}
+                <a href="https://github.com/databasus/databasus/blob/main/frontend/lint/check.sh">
+                  前端静态检查
+                </a>
+                {" · "}
+                <a href="https://github.com/databasus/databasus/blob/main/scripts/python_quality.py">
+                  Python 检查
+                </a>
+              </p>
+
+              <p>
+                测试检查真实行为。后端测试通过应用的 API
+                操作，数据库引擎使用真实的数据库容器进行测试。端到端场景创建备份、执行恢复并检查恢复后的数据。其他测试覆盖升级、前端页面和浏览器操作流程，包括视觉对比。
+              </p>
+
+              <p>
+                检查范围取决于变更内容。发布前，在 amd64 和 arm64
+                上运行必需的测试套件。执行实现的代理在审查前运行所需的静态检查和测试。审查代理检查证据，不重复运行这些命令。
+              </p>
+
+              <p>
+                <a href="https://github.com/databasus/databasus/blob/main/docs/testing.md">测试策略与命令</a>
+              </p>
+
+              <p>
+                发布前，CodeQL 和 Semgrep 分析代码，Gitleaks 扫描密钥等敏感信息，依赖检查查找漏洞。Trivy
+                扫描容器镜像和 Dockerfile。
+              </p>
+
+              <p>
+                <strong>发布前必须通过所有必需的 CI 检查。</strong>{" "}
+                <a href={`${getLocalizedHref("zh", "security")}#security-and-reliability-engineering`}>
+                  安全与可靠性工程
+                </a>
+                .
               </p>
 
               <h2 id="backup-databasus">如何备份 Databasus 自身？</h2>
 
               <p>
-                如果你想备份自己的 Databasus
-                实例（包括所有配置、数据库和凭据），按以下步骤操作：
+                Databasus 的设计目标是：即使自身所在的服务器丢失或损坏，也能恢复。它可以备份自己的内部数据库：账号、设置、你的数据库、存储和通知渠道的加密凭据、备份计划以及备份清单。此备份默认开启。
               </p>
 
-              <ol>
-                <li>
-                  进入 <code>/opt/databasus</code>（或你安装 Databasus 的目录）
-                </li>
-                <li>
-                  进入 <code>databasus-data</code> 目录
-                </li>
-              </ol>
+              <p>
+                用主密钥加密的副本会保存到与你的数据库备份相同的存储中，无需任何配置。如果不想备份到某些存储，可以在{" "}
+                <strong>Databasus settings → Databasus backups</strong>{" "}
+                中排除它们。如果想自己选择存储，请在那里关闭“Back up to every storage”。
+              </p>
 
               <p>
-                <strong>需要备份的内容：</strong>
+                Databasus 备份不包含主密钥，也不包含你的数据库的备份文件，后者留在各自的存储中。
+                <strong>请单独保存主密钥。</strong>Databasus 会在你第一次访问时请你下载主密钥，它也就是主机上的{" "}
+                <code>./databasus-data/secret.key</code>{" "}
+                文件。
+                请像保管双重验证的恢复码一样保管它：放在安全的地方，不要放在 Databasus 服务器上。
               </p>
 
               <ul>
                 <li>
-                  <code>secret.key</code>：你的凭据的加密密钥
+                  <strong>选择远程存储。</strong>同一台服务器上的本地存储会随这台服务器一起丢失。
                 </li>
                 <li>
-                  <code>/pgdata</code>：Databasus 的内部 PostgreSQL
-                  数据库，包含你的全部配置和备份元数据
-                </li>
-              </ul>
-
-              <p>
-                如果你使用本地存储保存备份，也可以一并备份 <code>backups</code>{" "}
-                文件夹。
-              </p>
-
-              <p>
-                <strong>重要：</strong>恢复有两种不同的场景：
-              </p>
-
-              <ul>
-                <li>
-                  <strong>不通过 Databasus 界面恢复备份：</strong>只需要{" "}
-                  <code>secret.key</code> 文件就能恢复数据库备份，不需要
-                  Databasus 或它的内部数据。详细步骤见
-                  <a href="/zh/how-to-recover-without-databasus">
-                    手动恢复指南
+                  <strong>警报。</strong>当 Databasus 备份失败、只保存到部分存储、停止或逾期时，Databasus
+                  会显示提示。逾期是指计划运行后 15 分钟内没有任何副本保存成功。配置了
+                  <a href={`${getLocalizedHref("zh", "advanced-config")}#email-smtp`}>
+                  实例邮件服务器
                   </a>
-                  。
+                  时，同样的警报也会通过邮件发送。
+                </li>
+              </ul>
+
+              <h3 id="recover-databasus">
+                如何从 Databasus 备份恢复 Databasus？
+              </h3>
+
+              <p>
+                你需要两样东西：一个 Databasus 备份文件（<code>.dbbackup</code>
+                ），可以从历史记录中下载，也可以直接从存储中取；以及生成它的那个安装的主密钥。
+                <strong>
+                恢复只能在完全相同的 Databasus 版本上进行，补丁版本也要一致。
+                </strong>
+                版本不同时，Databasus 会拒绝恢复，并告诉你该启动哪个版本：先在那个版本上恢复，再照常升级。
+              </p>
+
+              <p>
+                <strong>恢复前请先停止旧的安装。</strong>
+                恢复后的安装会立即开始备份、发送通知并写入存储，如果两个安装同时运行，它们会写入同一批存储和数据库。
+              </p>
+
+              <p>
+                <strong>方式 1：启动时提供文件。</strong>
+                适用于新服务器。把两个文件放进挂载的数据目录，例如{" "}
+                <code>./databasus-data/recovery/</code>
+                ，然后用生成该备份的那个版本的镜像启动，并加上两项额外设置。把{" "}
+                <code>&lt;version&gt;</code> 替换成那个版本：
+              </p>
+
+              <div className="relative my-6">
+                <pre className="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100">
+                  <code>{startupRecoveryCommand}</code>
+                </pre>
+                <div className="absolute right-2 top-2">
+                  <CopyButton lang="zh" text={startupRecoveryCommand} />
+                </div>
+              </div>
+
+              <ul>
+                <li>
+                  如果你已经在这台服务器上正常启动过
+                  Databasus，但没有创建账号，也没有改过设置，就不必删除它的数据。停止它，加上这两个文件和两项设置，再重新启动。
                 </li>
                 <li>
-                  <strong>恢复 Databasus 界面及全部配置：</strong>
-                  如果你想恢复带有全部配置、备份计划和备份历史的 Databasus
-                  界面，需要同时备份 <code>secret.key</code> 和{" "}
-                  <code>/pgdata</code> 文件夹（后者包含加密元数据和 Databasus
-                  的全部配置）。
+                  只要安装中有账号（哪怕只有一个）、有其他用户数据或改过设置，启动时恢复就绝不会替换它。这种情况下 Databasus
+                  不会启动。日志会说明恢复没有执行、原因、当前安装保持不变，以及下一步该怎么做。要启动当前安装，请去掉这两项设置，或者改用界面中的上传功能。
+                </li>
+                <li>
+                  恢复成功后，文件和设置可以留着。Databasus 会记住已应用文件的
+                  SHA-256，所以重启和之后的升级都会跳过它，并在日志中说明，即使文件改了名也一样。同一路径下换成另一个文件则不会被跳过。
                 </li>
               </ul>
 
               <p>
-                <strong>在另一台服务器上恢复 Databasus：</strong>
-                用备份好的文件重建 <code>databasus-data</code>{" "}
-                目录结构，然后启动 Databasus 即可。
+                <strong>方式 2：在界面中上传。</strong>
+                适用于已经在运行的安装。如果是新安装，先注册。打开{" "}
+                <strong>Databasus settings → Databasus backups</strong>
+                ，选择备份文件，然后粘贴或输入生成它的那个安装的主密钥。当前安装中的一切都会被替换：账号、设置和备份清单。之后请用备份中的账号登录。
               </p>
 
               <h2 id="oss-programs">
@@ -554,12 +626,29 @@ export default function FAQPage() {
                 loading="lazy"
               />
 
+              <h2 id="community">Databasus 有社区吗？</h2>
+
               <p>
-                尽管加入了这些计划，Databasus 仍按
-                <a href="#ai-usage">AI 使用一节</a>所述保持严格的 AI
-                使用规则。所有代码都要求逐行人工验证、完整的测试覆盖和经验丰富的开发者审查。Vibe
-                coding 不被允许。AI 始终是开发者的工具，而不是人类判断的替代品。
+                有。Databasus 社区在{" "}
+                <a
+                  href="https://t.me/databasus_community"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Telegram
+                </a>{" "}
+                和{" "}
+                <a
+                  href="/discord"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Discord
+                </a>{" "}
+                群里交流。你可以在那里提问、分享你使用 Databasus 的方式、讨论功能，并第一时间了解新版本。
               </p>
+
+              <p>选择你已经在用的应用即可。</p>
             </article>
           </div>
         </main>

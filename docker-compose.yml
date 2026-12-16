@@ -31,7 +31,7 @@ services:
   # For development only, because this DB
   # exposes its port to the public
   backend-db:
-    image: postgres:17
+    image: docker.io/library/postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
     ports:
       - "${BACKEND_DB_PORT:-5437}:5432"
     environment:
@@ -43,9 +43,10 @@ services:
     container_name: backend-db
     shm_size: 10gb
 
-  # Dedicated test DB so `just test` doesn't pollute the dev DB
+  # Each test owns a database and a connection pool on this shared test server.
   backend-db-test:
-    image: postgres:17
+    image: docker.io/library/postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    command: postgres -c max_connections=1000 -c fsync=off -c synchronous_commit=off -c full_page_writes=off
     ports:
       - "${BACKEND_DB_TEST_PORT:-5438}:5432"
     environment:
@@ -57,32 +58,13 @@ services:
     container_name: backend-db-test
     shm_size: 10gb
 
-  # VictoriaLogs for external logging
-  backend-victoria-logs:
-    image: victoriametrics/victoria-logs:latest
-    container_name: backend-victoria-logs
-    ports:
-      - "${BACKEND_VICTORIA_LOGS_PORT:-9428}:9428"
-    command:
-      - -storageDataPath=/victoria-logs-data
-      - -retentionPeriod=7d
-      # VictoriaLogs only enforces basic auth when BOTH are set; password alone is a no-op.
-      - -httpAuth.username=databasus
-      - -httpAuth.password=devpassword
-    volumes:
-      - /victoria-logs-data
-    restart: unless-stopped
-
   # ================================================================
   # Test containers
   # ================================================================
 
-  # Shared logical-PostgreSQL fixture: the always-on DB that GetTestPostgresConfig /
-  # CreateTestDatabase point ~100 cross-suite tests at (backups, restores, verification,
-  # healthcheck). The per-version PG logical tests (14-18 + SSL + mTLS) run on
-  # testcontainers, so only 16 — the shared fixture — stays on compose.
+  # Development logical source used by the seed command. Automated tests own their containers.
   test-logical-postgres-16:
-    image: postgres:16
+    image: docker.io/library/postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     ports:
       - "${TEST_LOGICAL_POSTGRES_16_PORT:-5004}:5432"
     environment:
@@ -92,78 +74,17 @@ services:
     container_name: test-logical-postgres-16
     shm_size: 1gb
 
-  # Init script appends a password-protected replication rule so pg_basebackup
-  # works from the host through Docker NAT (default pg_hba only allows
-  # replication from 127.0.0.1/32, but the Docker bridge presents the host
-  # connection as the bridge subnet IP). scram-sha-256 keeps the password
-  # requirement intact.
-  test-physical-postgres-17:
-    build:
-      dockerfile_inline: |
-        FROM postgres:17
-        COPY --chmod=0755 <<"EOF" /docker-entrypoint-initdb.d/02_allow_replication.sh
-        #!/bin/bash
-        set -e
-        echo "host replication all all scram-sha-256" >> "$$PGDATA/pg_hba.conf"
-        EOF
-    ports:
-      - "${TEST_PHYSICAL_POSTGRES_17_PORT:-5007}:5432"
-    environment:
-      - POSTGRES_DB=testdb
-      - POSTGRES_USER=testuser
-      - POSTGRES_PASSWORD=testpassword
-    command:
-      - postgres
-      - -c
-      - wal_level=logical
-      - -c
-      - summarize_wal=on
-      - -c
-      - max_wal_senders=10
-      - -c
-      - max_replication_slots=10
-      - -c
-      - wal_keep_size=512MB
-    container_name: test-physical-postgres-17
-    shm_size: 1gb
-
-  test-physical-postgres-18:
-    build:
-      dockerfile_inline: |
-        FROM postgres:18
-        COPY --chmod=0755 <<"EOF" /docker-entrypoint-initdb.d/02_allow_replication.sh
-        #!/bin/bash
-        set -e
-        echo "host replication all all scram-sha-256" >> "$$PGDATA/pg_hba.conf"
-        EOF
-    ports:
-      - "${TEST_PHYSICAL_POSTGRES_18_PORT:-5008}:5432"
-    environment:
-      - POSTGRES_DB=testdb
-      - POSTGRES_USER=testuser
-      - POSTGRES_PASSWORD=testpassword
-    command:
-      - postgres
-      - -c
-      - wal_level=logical
-      - -c
-      - summarize_wal=on
-      - -c
-      - max_wal_senders=10
-      - -c
-      - max_replication_slots=10
-      - -c
-      - wal_keep_size=512MB
-    container_name: test-physical-postgres-18
-    shm_size: 1gb
-
   # ================================================================
   # Live WAL-backup rig (always-on, for manual remote-WAL testing)
   # ================================================================
 
   # Live PG 18 that continuously generates WAL (via the wal-backup-loader sidecar),
-  # for manually exercising remote WAL backups. Mirrors test-physical-postgres-18's
-  # physical-backup config; the loader sidecar drives the traffic.
+  # for manually exercising remote WAL backups; the loader sidecar drives the traffic.
+  # Init script appends a password-protected replication rule so pg_basebackup
+  # works from the host through Docker NAT (default pg_hba only allows
+  # replication from 127.0.0.1/32, but the Docker bridge presents the host
+  # connection as the bridge subnet IP). scram-sha-256 keeps the password
+  # requirement intact.
   wal-backup-postgres-18:
     build:
       dockerfile_inline: |
@@ -191,6 +112,10 @@ services:
       - max_replication_slots=10
       - -c
       - wal_keep_size=512MB
+      # The loader writes WAL nonstop, so a slot that no dev backend reads any more would hold all of it
+      # and fill the disk. Past 1GB the slot is invalidated, and Databasus rebuilds it with a new FULL.
+      - -c
+      - max_slot_wal_keep_size=1GB
     container_name: wal-backup-postgres-18
     healthcheck:
       # references the container's own POSTGRES_* env, so it follows the vars automatically
@@ -203,7 +128,7 @@ services:
   # Generates continuous WAL on wal-backup-postgres-18: random inserts every 10s,
   # CHECKPOINT + WAL switch every 30s.
   wal-backup-loader:
-    image: postgres:18
+    image: docker.io/library/postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     depends_on:
       wal-backup-postgres-18:
         condition: service_healthy

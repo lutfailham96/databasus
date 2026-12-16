@@ -219,7 +219,7 @@ export default function DatabasusVsWalGPage() {
                   ：界面、工作流和功能在所有受支持的数据库上保持一致。
                 </li>
                 <li>
-                  <strong>版本支持</strong>：支持 PostgreSQL 12 到 18
+                  <strong>版本支持</strong>：支持 PostgreSQL 12 到 19
                   的各个版本，并针对不同版本做了优化。
                 </li>
                 <li>
@@ -620,11 +620,10 @@ export default function DatabasusVsWalGPage() {
               <ul>
                 <li>本地存储</li>
                 <li>Amazon S3 及 S3 兼容服务</li>
-                <li>Google Drive</li>
                 <li>Cloudflare R2</li>
                 <li>Azure Blob Storage</li>
                 <li>NAS（网络附加存储）</li>
-                <li>Dropbox</li>
+                <li>FTP</li>
               </ul>
 
               <h3 id="storage-wal-g">WAL-G 的存储</h3>
