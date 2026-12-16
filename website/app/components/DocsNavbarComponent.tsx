@@ -1,49 +1,42 @@
 "use client";
 
 import { getLocalizedHref, type Locale } from "@/app/i18n";
+import CommunityDropdownComponent from "./CommunityDropdownComponent";
 import LanguageSelectorComponent from "./LanguageSelectorComponent";
+import { LANDING_LABELS } from "./landingLabels";
 
-const NAVBAR_LABELS: Record<
-  Locale | "en",
-  { community: string; sponsorship: string; starOnGithub: string }
-> = {
+const NAVBAR_LABELS: Record<Locale | "en", { community: string; starOnGithub: string }> = {
+  id: {
+    community: "Komunitas",
+    starOnGithub: "Beri bintang di GitHub, dukunganmu sangat berarti ❤️",
+  },
   en: {
     community: "Community",
-    sponsorship: "Sponsorship",
     starOnGithub: "Star on GitHub, it's really important ❤️",
   },
   ru: {
     community: "Сообщество",
-    sponsorship: "Спонсорство",
     starOnGithub: "Поставьте звезду на GitHub, это очень важно ❤️",
   },
   es: {
     community: "Comunidad",
-    sponsorship: "Patrocinio",
     starOnGithub: "Danos una estrella en GitHub, es muy importante ❤️",
   },
   pt: {
     community: "Comunidade",
-    sponsorship: "Patrocínio",
     starOnGithub: "Dê uma estrela no GitHub, é muito importante ❤️",
   },
   zh: {
     community: "社区",
-    sponsorship: "赞助",
     starOnGithub: "在 GitHub 上点个星，这对我们很重要 ❤️",
   },
   fr: {
     community: "Communauté",
-    sponsorship: "Sponsoring",
     starOnGithub: "Mettez une étoile sur GitHub, c'est très important ❤️",
   },
 };
 
-export default function DocsNavbarComponent({
-  lang = "en",
-}: {
-  lang?: Locale | "en";
-}) {
+export default function DocsNavbarComponent({ lang = "en" }: { lang?: Locale | "en" }) {
   const labels = NAVBAR_LABELS[lang];
   const homeHref = getLocalizedHref(lang, "");
   return (
@@ -52,7 +45,7 @@ export default function DocsNavbarComponent({
         <a href={homeHref} className="flex items-center">
           <img
             src="/logo.svg"
-            alt="Databasus logo"
+            alt={lang === "id" ? LANDING_LABELS.id.logoAlt : "Databasus logo"}
             className="shrink-0 sm:h-[35px] sm:w-[35px] md:h-[35px] md:w-[35px]"
             fetchPriority="high"
             loading="eager"
@@ -64,20 +57,10 @@ export default function DocsNavbarComponent({
         </a>
 
         <div className="ml-auto mr-4 hidden gap-3 sm:mr-6 md:mr-10 lg:flex lg:gap-5">
-          <a
-            className="text-gray-300 hover:text-white transition-colors"
-            href="https://t.me/databasus_community"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {labels.community}
-          </a>
-          <a
-            className="text-gray-300 hover:text-white transition-colors"
-            href="/sponsorship"
-          >
-            {labels.sponsorship}
-          </a>
+          <CommunityDropdownComponent
+            label={labels.community}
+            triggerClassName="text-gray-300 hover:text-white transition-colors"
+          />
         </div>
 
         <div className="ml-auto lg:ml-0 flex items-stretch">

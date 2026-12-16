@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     description:
       "Learn how Databasus ensures enterprise-level security with AES-256-GCM encryption for sensitive data and backups, read-only database access, and comprehensive audit logging.",
     type: "article",
+    locale: "en_US",
     url: "https://databasus.com/security",
   },
   twitter: {
@@ -42,7 +43,6 @@ export const metadata: Metadata = {
 
 export default function SecurityPage() {
   const encryptionPipeline = `PostgreSQL pg_dump → Compression → Encryption → Cloud Storage`;
-  const disableTwoFactorCommand = `docker exec -it databasus ./main --disable-2fa`;
 
   return (
     <>
@@ -145,8 +145,7 @@ export default function SecurityPage() {
 
               <p>
                 Internally, Databasus uses PostgreSQL DB to store connection
-                details, configs, settings of notifiers and storages (S3, Google
-                Drive, Dropbox, etc.).
+                details, configs, settings of notifiers and storages (S3, Azure Blob Storage, FTP, etc.).
               </p>
 
               <p>Any sensitive data is encrypted. For example:</p>
@@ -209,7 +208,7 @@ export default function SecurityPage() {
 
               <p>
                 <strong>Result</strong>: Even if someone gains access to your
-                cloud storage (S3, Google Drive, etc.), they cannot read the
+                cloud storage (S3, Azure Blob Storage, etc.), they cannot read the
                 backups without your master key.
               </p>
 
@@ -272,54 +271,7 @@ export default function SecurityPage() {
               </h2>
 
               <p>
-                A password alone opens every database credential, storage key
-                and backup the instance holds, so an administrator can require a
-                second factor for password sign-in. With it on, a correct
-                password sends a six-digit code to the account&apos;s email
-                address, and the sign-in finishes only once that code is
-                entered. The code stops working ten minutes after it was sent,
-                is discarded after five wrong guesses, and requesting another
-                one replaces it. Turning the setting on guards the next sign-in
-                and leaves sessions that are already open working.
-              </p>
-
-              <p>
-                The setting covers password sign-in. Signing in through Google
-                or GitHub still issues a token directly, because those providers
-                run their own multi-factor checks - an instance that wants the
-                second factor to cover everybody does not configure them.
-              </p>
-
-              <p>
-                It can only be turned on when the instance has a mail server and
-                every active administrator holds a real email address, so nobody
-                switches it on and locks the instance out. If the mail server
-                later stops delivering, nobody gets in with a password, which is
-                deliberate: a broken mail server must not quietly downgrade
-                authentication back to one factor. An operator with shell access
-                on the server switches it off again:
-              </p>
-
-              <div className="relative my-6">
-                <pre className="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100">
-                  <code>{disableTwoFactorCommand}</code>
-                </pre>
-                <div className="absolute right-2 top-2">
-                  <CopyButton text={disableTwoFactorCommand} />
-                </div>
-              </div>
-
-              <p>
-                The command reports what it changed and records it in the audit
-                log, so an instance that stopped asking for codes says why. It
-                is documented beside password recovery on the{" "}
-                <a
-                  href="/password#disable-two-factor"
-                  className="text-blue-400 hover:text-blue-600"
-                >
-                  password page
-                </a>
-                .
+                An administrator can require two-factor authentication for password sign-in: a code sent by email or a code from an authenticator app (TOTP). If the second factor is out of reach, for example because the mail server stopped working or a phone was lost, the server console switches the requirement off or resets an account&apos;s app, as the <a href="/password#disable-two-factor" className="text-blue-400 hover:text-blue-600">password page</a> describes.
               </p>
 
               <h2 id="security-and-reliability-engineering">
@@ -327,109 +279,122 @@ export default function SecurityPage() {
               </h2>
 
               <p>
-                Databasus works with sensitive data, so preventing
-                vulnerabilities, unauthorised access and data leaks is a primary
-                concern. We invest in this on both sides of the system: in the
-                code itself (permission checks, encryption, careful handling of
-                secrets) and in the infrastructure around it (dependency
-                analysis, CVE response, DevSecOps practices). The pipeline below
-                runs automatically on every commit and PR — no single layer is
-                enough on its own, but together they reduce the chance of
-                vulnerable code, unsafe dependencies, broken images, or
-                non-restorable backups reaching a release.
+                Databasus handles sensitive data. Before each release, automated checks look
+                for security issues and verify that backups can be restored. These checks
+                reduce risk, but cannot guarantee that software is free of vulnerabilities.
               </p>
 
               <h3 id="static-analysis">Static analysis</h3>
 
               <p>
-                Static analysis runs in several independent passes. CodeQL
-                scans the full codebase for security issues. CodeRabbit reviews
-                every PR and runs <strong>gitleaks</strong> for secret scanning
-                and <strong>semgrep</strong> for security rules inline.
-                Dockerfiles and CI workflows get extra rules of their own
-                (pinned action references, least-privilege permissions,
-                suspicious base images), so insecure patterns are flagged
-                before they ever merge.
+                CodeQL checks Go, JavaScript/TypeScript and GitHub Actions workflows.
+                gitleaks scans the release&#x27;s Git history for leaked secrets. semgrep
+                checks source code, Dockerfiles and CI workflows against security rules.
+                These scans run before each release and on a weekly schedule.
               </p>
 
               <p>
-                On top of these per-PR checks,{" "}
-                <strong>Codex Security</strong> from OpenAI runs regular,
-                deeper audits of the whole codebase. It is a separate program
-                that catches architectural and cross-cutting issues which
-                narrow PR-time scans miss.
+                Open <strong>CRITICAL</strong> CodeQL findings in the release analysis block
+                publication. <strong>HIGH</strong> findings produce warnings.
               </p>
 
               <h3 id="dependency-management">Dependency management</h3>
 
               <p>
-                Dependabot watches all of our dependencies against the GitHub
-                Advisory Database and surfaces CVEs within minutes of
-                publication. Updates run through a cooldown so newly-published
-                versions get a chance to mature before we adopt them — a
-                deliberate defence against compromised-package incidents like
-                supply-chain attacks.
+                Ordinary updates wait seven complete days for packages, development tools
+                and GitHub Actions, or fourteen days for images, database clients and
+                standalone verification extensions. Maintainers check publication dates and
+                compatibility, including exact version selections and security updates that
+                can bypass age filters. Exceptions are reported with a reason.
               </p>
 
               <p>
-                The <strong>Dependency Review Action</strong> blocks any PR
-                that introduces a new <strong>HIGH</strong> or{" "}
-                <strong>CRITICAL</strong> CVE outright.
+                Dependency Review Action compares the candidate release with the previous
+                release and blocks newly introduced vulnerabilities rated{" "}
+                <strong>HIGH</strong> or <strong>CRITICAL</strong>. govulncheck blocks the
+                Go check when our code can call a function with a known vulnerability. The{" "}
+                <code>go mod verify</code> command checks downloaded Go modules against
+                their recorded checksums.
               </p>
 
-              <h3 id="container-and-ci-hardening">
-                Container &amp; CI hardening
-              </h3>
+              <p>
+                Before release and development-image publication,{" "}
+                <code>mise run verify-deps</code> checks fixed versions of tools, images and
+                GitHub Actions. It also checks that related runtime versions agree and
+                verifies hashes and executable permissions for database clients committed to
+                the repository. These checks cover a defined list of local declarations and
+                files. Package managers separately verify locked versions and the checksums
+                of downloaded packages.
+              </p>
+
+              <p>
+                The local dependency check does not certify the safety of third-party code
+                or enforce a minimum publication age for every dependency. Release selection
+                and review remain the maintainer&#x27;s responsibility.
+              </p>
+
+              <h3 id="container-and-ci-hardening">Container and CI security</h3>
 
               <ul>
                 <li>
-                  Container images are scanned with <strong>Trivy</strong> on
-                  every build.
+                  Trivy scans the application image on amd64 and arm64.{" "}
+                  <strong>CRITICAL</strong> vulnerabilities with an available fix fail the
+                  check. <strong>HIGH</strong> vulnerabilities with an available fix are
+                  reported without blocking it; vulnerabilities without a fix are excluded
+                  from this check.
                 </li>
                 <li>
-                  A separate Trivy pass on the Dockerfile catches
-                  misconfigurations before they make it into an image.
+                  A separate Trivy configuration scan blocks <strong>HIGH</strong> and{" "}
+                  <strong>CRITICAL</strong> findings in the application, verification-agent
+                  and selected test Dockerfiles.
                 </li>
                 <li>
-                  All GitHub Actions are pinned to full commit SHAs rather than
-                  floating tags like <code>@v4</code> or <code>@main</code>,
-                  which have been an active attack vector in 2025.
+                  Third-party GitHub Actions are fixed to full commit SHAs. This prevents a
+                  moved tag from silently changing the action code we run.
                 </li>
                 <li>
-                  Workflows default to least-privilege permissions and only
-                  elevate per-job when genuinely needed.
+                  Workflows default to read-only repository access. Individual jobs receive
+                  additional permissions only when needed.
                 </li>
               </ul>
 
-              <h3 id="testing-and-verification">Testing &amp; verification</h3>
+              <h3 id="testing-and-verification">Testing and verification</h3>
 
               <p>
-                Critical paths are covered by both unit and integration tests,
-                run against real database containers for every supported engine
-                and major version.
+                Unit and integration tests cover critical behavior. Before each release,
+                full backup-and-restore tests run against real database containers for every
+                supported engine and major version. They check that data can be restored,
+                not just that a backup file was created.
               </p>
 
               <p>
-                Restore is the path that matters most for a backup tool, so we
-                test it explicitly: every PR runs full backup-then-restore
-                cycles against those same real containers, verifying that
-                backups can actually be restored end-to-end — not just written
-                successfully.
+                Release checks also include lint, type checks, browser tests, image smoke
+                tests and native amd64 and arm64 builds and tests. Publication waits for all
+                required jobs to pass, including the security checks described above.
+              </p>
+
+              <h3 id="audits-and-advisories">Audits and published advisories</h3>
+
+              <p>
+                Databasus is regularly audited in more depth by penetration testers and AI security tools. These audits can find architectural issues that narrower scans may miss. They are separate from the automated release checks.
               </p>
 
               <p>
-                The rest of the CI/CD pipeline runs lint, type-check, the full
-                test suite, image smoke tests and multi-architecture builds on
-                every PR. A release only ships if all of it passes.
+                Fixed vulnerabilities are published as advisories, with CVEs where assigned, on the{" "}
+                <a
+                  href="https://github.com/databasus/databasus/security"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  repository&#x27;s Security page
+                </a>
+                . A public advisory history shows a reliable product that is actively maintained and hardened by real-world use. Every advisory on that page is a hole that was found and closed before attackers got to it. Unaudited tools have nothing to publish, which does not mean they have nothing to fix: nobody has looked yet.
               </p>
 
-              <h3 id="reporting-a-vulnerability">
-                Reporting a vulnerability
-              </h3>
+              <h3 id="reporting-a-vulnerability">Reporting a vulnerability</h3>
 
               <p>
-                Found a vulnerability? Report it via the GitHub Security tab —
-                see{" "}
+                Report vulnerabilities privately using the contact options in{" "}
                 <a
                   href="https://github.com/databasus/databasus?tab=security-ov-file#readme"
                   target="_blank"
@@ -437,7 +402,7 @@ export default function SecurityPage() {
                 >
                   SECURITY.md
                 </a>
-                . Security reports are the highest-priority work queue.
+                . Please do not open a public issue. Security reports take priority.
               </p>
             </article>
           </div>

@@ -2,73 +2,88 @@
 set -Eeuo pipefail
 
 readonly harness_label_key="com.databasus.storage-test"
-run_id="${RANDOM}-$$-$(date +%s)"
+run_id="${DATABASUS_STORAGE_RUN_ID:-${RANDOM}-$$-$(date +%s)}"
+[[ "$run_id" =~ ^[a-zA-Z0-9-]+$ ]] || exit 2
 readonly run_id
 readonly harness_label="${harness_label_key}=${run_id}"
 readonly selected_case="${CASE:-all}"
 readonly databasus_image="${DATABASUS_IMAGE:?DATABASUS_IMAGE must be set}"
 readonly samba_fixture_image="dockurr/samba@sha256:dbd8ebd6392cc1e8e98312d96d163f0039b644b84aee741d89efdd0abd3d32bf"
-readonly nfs_fixture_image="itsthenetwork/nfs-server-alpine@sha256:7fa99ae65c23c5af87dd4300e543a86b119ed15ba61422444207efc7abd0ba20"
+readonly nfs_fixture_image="databasus-nfs-fixture:${run_id}"
 suite_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly suite_directory
 
-case_root=""
+case_root="${DATABASUS_STORAGE_ROOT:-/tmp/databasus-storage-test.${run_id}}"
+[[ "$case_root" == "/tmp/databasus-storage-test.${run_id}" ]] || exit 2
 
 cleanup() {
-    local container_id
-    local container_name
-    local volume_name
-    local volume_type
-    local -a client_container_ids=()
-    local -a server_container_ids=()
-    local -a volume_names=()
-    local -a network_ids=()
+    local failed=0 listing container_id container_name volume_name volume_type image_id
+    local -a servers=() clients=() volumes=() networks=()
+    local -a selector=(--filter "label=${harness_label}")
 
+    listing=$(docker ps -a "${selector[@]}" --format '{{.ID}} {{.Names}}') || failed=1
     while read -r container_id container_name; do
-        [[ -n "${container_id}" ]] || continue
-        if [[ "${container_name}" == *-server-* ]]; then
-            server_container_ids+=("${container_id}")
+        [[ -n "$container_id" ]] || continue
+        if [[ "$container_name" == *-server-* ]]; then
+            servers+=("$container_id")
         else
-            client_container_ids+=("${container_id}")
+            clients+=("$container_id")
         fi
-    done < <(docker ps -a --filter "label=${harness_label}" --format '{{.ID}} {{.Names}}' 2>/dev/null)
-
-    if (("${#client_container_ids[@]}")); then
-        docker rm -fv "${client_container_ids[@]}" >/dev/null 2>&1 || true
+    done <<< "$listing"
+    if ((${#clients[@]})); then
+        docker rm -fv "${clients[@]}" >/dev/null || failed=1
     fi
 
-    mapfile -t volume_names < <(docker volume ls -q --filter "label=${harness_label}" 2>/dev/null)
-    for volume_name in "${volume_names[@]}"; do
-        volume_type="$(docker volume inspect --format '{{index .Options "type"}}' "${volume_name}" 2>/dev/null || true)"
-        if [[ "${volume_type}" == "cifs" || "${volume_type}" == "nfs" ]]; then
-            docker volume rm -f "${volume_name}" >/dev/null 2>&1 || true
+    listing=$(docker volume ls -q "${selector[@]}") || failed=1
+    while read -r volume_name; do
+        [[ -n "$volume_name" ]] || continue
+        volume_type=$(docker volume inspect --format '{{index .Options "type"}}' "$volume_name") || failed=1
+        if [[ "$volume_type" == cifs || "$volume_type" == nfs ]]; then
+            docker volume rm -f "$volume_name" >/dev/null || failed=1
+        else
+            volumes+=("$volume_name")
         fi
-    done
+    done <<< "$listing"
 
-    if (("${#server_container_ids[@]}")); then
-        docker rm -fv "${server_container_ids[@]}" >/dev/null 2>&1 || true
+    if ((${#servers[@]})); then
+        # The NFS server stops kernel threads in its TERM handler.
+        docker stop --timeout 60 "${servers[@]}" >/dev/null || failed=1
+        docker rm -fv "${servers[@]}" >/dev/null || failed=1
+    fi
+    listing=$(docker network ls -q "${selector[@]}") || failed=1
+    if [[ -n "$listing" ]]; then
+        mapfile -t networks <<< "$listing"
+        docker network rm "${networks[@]}" >/dev/null || failed=1
+    fi
+    if ((${#volumes[@]})); then
+        docker volume rm -f "${volumes[@]}" >/dev/null || failed=1
     fi
 
-    mapfile -t network_ids < <(docker network ls -q --filter "label=${harness_label}" 2>/dev/null)
-    if (("${#network_ids[@]}")); then
-        docker network rm "${network_ids[@]}" >/dev/null 2>&1 || true
+    image_id=$(docker image ls -q "$nfs_fixture_image") || failed=1
+    if [[ -n "$image_id" ]]; then
+        docker image rm "$nfs_fixture_image" >/dev/null || failed=1
     fi
-
-    mapfile -t volume_names < <(docker volume ls -q --filter "label=${harness_label}" 2>/dev/null)
-    if (("${#volume_names[@]}")); then
-        docker volume rm -f "${volume_names[@]}" >/dev/null 2>&1 || true
+    if [[ -d "$case_root" && ! -L "$case_root" ]]; then
+        docker run --rm --label "$harness_label" --entrypoint /bin/chmod \
+            --volume "${case_root}:/case-root" "$databasus_image" \
+            -R 0777 /case-root >/dev/null || failed=1
+        rm -rf -- "$case_root" || failed=1
     fi
-
-    if [[ "${case_root}" == /tmp/databasus-storage-test.* ]]; then
-        docker run --rm --label "${harness_label}" --entrypoint /bin/chmod \
-            --volume "${case_root}:/case-root" "${databasus_image}" \
-            -R 0777 /case-root >/dev/null 2>&1 || true
-        rm -rf -- "${case_root}" || true
+    listing=$(docker ps -aq "${selector[@]}" && docker network ls -q "${selector[@]}" &&
+        docker volume ls -q "${selector[@]}" && docker image ls -q "$nfs_fixture_image") || failed=1
+    if [[ -n "$listing" || -e "$case_root" || "$failed" == 1 ]]; then
+        echo "filesystem cleanup failed for $run_id" >&2
+        return 1
     fi
 }
 
-trap cleanup EXIT
-case_root="$(mktemp -d /tmp/databasus-storage-test.XXXXXXXX)"
+if [[ "${1:-}" == --cleanup ]]; then
+    : "${DATABASUS_STORAGE_RUN_ID:?missing cleanup ID}"
+    cleanup
+    exit
+fi
+mkdir -m 700 "$case_root"
+trap 'cleanup || exit 1' EXIT
 
 wait_for_health() {
     local container_name="$1"
@@ -162,11 +177,12 @@ start_failing_databasus() {
 
 assert_storage_permission_failure() {
     local container_name="$1"
+    local operation_description="${2:-Required operation:}"
     local container_logs
 
     container_logs="$(docker logs "${container_name}" 2>&1)"
     grep -Eq 'ERROR: Databasus cannot write to .+ as UID [0-9]+ and GID [0-9]+\.' <<<"${container_logs}"
-    grep -Fq "Required operation:" <<<"${container_logs}"
+    grep -Fq "${operation_description}" <<<"${container_logs}"
     grep -Fq "Set PUID and PGID or fix the mounted directory permissions:" <<<"${container_logs}"
     grep -Fq "https://databasus.com/advanced-config/#docker-storage-permissions" <<<"${container_logs}"
     if grep -Fq "Starting PostgreSQL..." <<<"${container_logs}"; then
@@ -470,6 +486,13 @@ run_split_mounts() {
     backup_device_id="$(docker exec "${container_name}" stat -c %d /databasus-data/backups)"
     [[ "${temporary_device_id}" != "${backup_device_id}" ]]
     assert_running_container "${container_name}"
+    local remaining_probe
+    remaining_probe="$(docker exec "${container_name}" find /databasus-data/temp /databasus-data/backups \
+        -name '.databasus-storage-test-*' -print -quit)" || return 1
+    if [[ -n "${remaining_probe}" ]]; then
+        echo "Storage probe remains on a split mount: ${remaining_probe}" >&2
+        return 1
+    fi
 }
 
 run_no_unix_sockets() {
@@ -502,11 +525,22 @@ run_read_only() {
     local data_root="${case_root}/read-only"
 
     prepare_bind_tree "${data_root}" 999 999
+    # The Docker engine on Namespace CI runners drops the readonly key of --mount
+    # and mounts the directory writable, while it honours the :ro suffix of --volume.
     start_failing_databasus "${container_name}" \
         --env PUID=999 \
         --env PGID=999 \
-        --mount "type=bind,source=${data_root},target=/databasus-data,readonly"
+        --volume "${data_root}:/databasus-data:ro"
     assert_storage_permission_failure "${container_name}"
+
+    local temporary_container="databasus-storage-read-only-temp-${run_id}"
+    start_failing_databasus "${temporary_container}" \
+        --env PUID=999 --env PGID=999 \
+        --volume "${data_root}:/databasus-data" \
+        --volume "${data_root}/temp:/databasus-data/temp:ro"
+    assert_storage_permission_failure "${temporary_container}" \
+        "Failed operation: save a file through local storage: storage folder /databasus-data/temp:"
+    assert_log_contains "${temporary_container}" "as UID 999 and GID 999."
 }
 
 run_wrong_owner() {
@@ -520,9 +554,8 @@ run_wrong_owner() {
         --env PUID=999 \
         --env PGID=999 \
         --volume "${data_root}:/databasus-data"
-    assert_storage_permission_failure "${container_name}"
-    docker logs "${container_name}" 2>&1 | grep -F \
-        "Required operation: save a file through local storage." >/dev/null
+    assert_storage_permission_failure "${container_name}" \
+        "Failed operation: save a file through local storage:"
 }
 
 run_unwritable_data_root() {
@@ -559,8 +592,6 @@ run_network_prerequisites() {
         return 1
     }
 
-    docker image inspect "${samba_fixture_image}" >/dev/null 2>&1 || docker pull "${samba_fixture_image}" >/dev/null
-    docker image inspect "${nfs_fixture_image}" >/dev/null 2>&1 || docker pull "${nfs_fixture_image}" >/dev/null
 }
 
 run_cifs() {
@@ -573,6 +604,7 @@ run_cifs() {
     local server_address
 
     run_network_prerequisites
+    docker image inspect "${samba_fixture_image}" >/dev/null 2>&1 || docker pull "${samba_fixture_image}" >/dev/null
     docker network create --label "${harness_label}" "${network_name}" >/dev/null
     docker volume create --label "${harness_label}" "${server_volume_name}" >/dev/null
     docker volume create --label "${harness_label}" "${data_volume_name}" >/dev/null
@@ -627,6 +659,7 @@ run_nfs_root_squash() {
     local server_address
 
     run_network_prerequisites
+    docker build --tag "${nfs_fixture_image}" "${suite_directory}/nfs"
     docker network create --label "${harness_label}" "${network_name}" >/dev/null
     docker volume create --label "${harness_label}" "${server_volume_name}" >/dev/null
     docker volume create --label "${harness_label}" "${pgdata_volume_name}" >/dev/null
@@ -640,11 +673,8 @@ run_nfs_root_squash() {
         --label "${harness_label}" \
         --network "${network_name}" \
         --privileged \
-        --env SHARED_DIRECTORY=/nfsshare \
         --volume "${server_volume_name}:/nfsshare" \
-        --entrypoint /bin/bash \
-        "${nfs_fixture_image}" -c \
-        "mount -t nfsd nfsd /proc/fs/nfsd && printf 10 > /proc/fs/nfsd/nfsv4gracetime && sed -i 's/no_root_squash/root_squash/' /etc/exports && exec /usr/bin/nfsd.sh" >/dev/null
+        "${nfs_fixture_image}" >/dev/null
     wait_for_log "${server_container_name}" "Startup successful."
 
     server_address="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "${server_container_name}")"
@@ -794,11 +824,15 @@ run_upgrade() {
 
     docker image inspect "${release_image}" >/dev/null 2>&1 || docker pull "${release_image}" >/dev/null
     docker volume create --label "${harness_label}" "${volume_name}" >/dev/null
+    # These releases load the configuration and check every client tool before any command runs, the
+    # healthcheck included. On a two-vCPU arm64 runner that took 12 seconds, so the image's 5-second
+    # health timeout killed every check and the container never became healthy.
     docker run --detach \
         --name "${old_container_name}" \
         --label "${harness_label}" \
         --health-interval 1s \
         --health-start-period 1s \
+        --health-timeout 60s \
         --volume "${volume_name}:/databasus-data" \
         "${release_image}" >/dev/null
     wait_for_health "${old_container_name}"
@@ -997,13 +1031,15 @@ start_databasus_on_new_volume() {
 
 check_docker_stop_shuts_down_cleanly() {
     local container_name="databasus-storage-clean-stop-${run_id}"
-    local stop_started_at_ms
+    local stop_started_at_us
     local stop_duration_ms
 
     start_databasus_on_new_volume "${container_name}"
-    stop_started_at_ms="$(date +%s%3N)"
+    # The uutils date on the Namespace runners printed nanoseconds for %3N, so the clock comes
+    # from bash instead.
+    stop_started_at_us="${EPOCHREALTIME/./}"
     docker stop "${container_name}" >/dev/null
-    stop_duration_ms="$(($(date +%s%3N) - stop_started_at_ms))"
+    stop_duration_ms="$(((${EPOCHREALTIME/./} - stop_started_at_us) / 1000))"
 
     if ((stop_duration_ms >= 10000)); then
         echo "docker stop took ${stop_duration_ms} ms, so the stop timeout ended the container" >&2
@@ -1078,6 +1114,7 @@ run_clean_shutdown() {
 # The loop polls without a delay, because the open step of a clean cluster lasts about 0.1 seconds.
 # A single-user step started by initdb works on template1, so matching the final postgres argument
 # skips it.
+# shellcheck disable=SC2016 # the container's shell expands the script
 readonly postgresql_freeze_script='
     target_kind="$1"
     while :; do
@@ -1281,15 +1318,38 @@ run_case() {
     esac
 }
 
-if [[ "${selected_case}" == all ]]; then
-    for case_name in \
-        build-only default-ids custom-ids maximum-ids automatic-ids empty-pgdata-ids partial-ids invalid-ids \
-        bind-root named-volume split-mounts no-unix-sockets metadata-changes-denied read-only wrong-owner \
-        unwritable-data-root \
-        cifs nfs-root-squash upgrades postgresql-recovery clean-shutdown startup-stop legacy-directory-guard; do
+# CI runs each group as a separate job, and CASE=all runs every group in this order.
+readonly case_group_names=(permissions network upgrades lifecycle)
+declare -rA case_groups=(
+    [permissions]="build-only default-ids custom-ids maximum-ids automatic-ids empty-pgdata-ids partial-ids
+        invalid-ids bind-root named-volume split-mounts no-unix-sockets metadata-changes-denied read-only
+        wrong-owner unwritable-data-root"
+    [network]="cifs nfs-root-squash"
+    [upgrades]="upgrades"
+    [lifecycle]="postgresql-recovery clean-shutdown startup-stop legacy-directory-guard"
+)
+
+run_cases() {
+    local case_name
+
+    for case_name in "$@"; do
         run_case "${case_name}"
         cleanup
-        case_root="$(mktemp -d /tmp/databasus-storage-test.XXXXXXXX)"
+        mkdir -m 700 "$case_root"
+    done
+}
+
+if [[ -n "${CASE_GROUP:-}" ]]; then
+    if [[ -z "${case_groups[${CASE_GROUP}]+set}" ]]; then
+        echo "unknown Docker filesystem case group: ${CASE_GROUP} (known: ${case_group_names[*]})" >&2
+        exit 2
+    fi
+    # shellcheck disable=SC2086 # the group is a whitespace-separated list of case names
+    run_cases ${case_groups[${CASE_GROUP}]}
+elif [[ "${selected_case}" == all ]]; then
+    for group_name in "${case_group_names[@]}"; do
+        # shellcheck disable=SC2086 # the group is a whitespace-separated list of case names
+        run_cases ${case_groups[${group_name}]}
     done
 else
     run_case "${selected_case}"

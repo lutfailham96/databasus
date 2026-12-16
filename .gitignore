@@ -1,11 +1,10 @@
 ansible/
-databasus-data/
+/databasus-data
 .env
 pgdata/
 pgdata-test/
 mysqldata/
 mariadbdata/
-victoria-logs-data/
 wal-queue/
 temp/
 node_modules/
@@ -13,18 +12,16 @@ node_modules/
 /articles
 
 .DS_Store
-.vscode/settings.json
 .claude/*
 !.claude/agents/
 !.claude/settings.json
-!.claude/skills/
-.claude/skills/*
-!.claude/skills/git-commits/
-!.claude/skills/humanizer/
-!.claude/skills/run-app/
-!.claude/skills/testing/
-backend/cleanup_test_db.exe
+!.claude/skills
 plans/
 
 .pnpm-store
 __pycache__/
+e2e/browser/.venv/
+.ruff_cache/
+.ty_cache/
+
+/assets/tools/windows-x64/

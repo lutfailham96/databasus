@@ -3,13 +3,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
-import { createI18n } from './createI18n';
-import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from './dictionaries';
-import { formatNumber } from './formatNumber';
-import { formatRelativeTime } from './formatRelativeTime';
-import { LocaleContext } from './localeContext';
-import { LOCALE_SETTINGS } from './localeSettings';
-import { resolveInitialLocale } from './resolveInitialLocale';
+import { createI18n } from '@/shared/i18n/createI18n';
+import { DEFAULT_LOCALE, type Locale, SUPPORTED_LOCALES } from '@/shared/i18n/dictionaries';
+import { formatDate } from '@/shared/i18n/formatDate';
+import { formatDateTime } from '@/shared/i18n/formatDateTime';
+import { formatNumber } from '@/shared/i18n/formatNumber';
+import { formatRelativeTime } from '@/shared/i18n/formatRelativeTime';
+import { LocaleContext } from '@/shared/i18n/localeContext';
+import { LOCALE_SETTINGS } from '@/shared/i18n/localeSettings';
+import { resolveInitialLocale } from '@/shared/i18n/resolveInitialLocale';
+import { getUserClockFormat } from '@/shared/time';
 
 // eslint-disable-next-line i18next/no-literal-string -- localStorage key
 const LOCALE_STORAGE_KEY = 'databasus-locale';
@@ -62,17 +65,27 @@ export function LocaleProvider({ children }: LocaleProviderProps) {
   );
 
   const value = useMemo(() => {
-    const { languageTag, dayjsLocale, antdLocale } = LOCALE_SETTINGS[locale];
+    const { languageTag, dateLanguageTag, dayjsLocale } = LOCALE_SETTINGS[locale];
+
+    const formatLocalDateTime = (instant: string) =>
+      formatDateTime(instant, dateLanguageTag, getUserClockFormat().use12Hours);
 
     return {
       locale,
       setLocale,
-      antdLocale,
+      dateLocale: dayjsLocale,
       formatNumber: (number: number, options?: Intl.NumberFormatOptions) =>
         formatNumber(number, languageTag, options),
       formatRelativeTime: (date: dayjs.ConfigType) => formatRelativeTime(date, dayjsLocale),
+      formatDate: (instant: string) => formatDate(instant, dateLanguageTag),
+      formatDateTime: formatLocalDateTime,
+      formatDateTimeWithRelativeTime: (instant: string) =>
+        i18n.t('common.dateTimeWithRelativeTime', {
+          time: formatLocalDateTime(instant),
+          relativeTime: formatRelativeTime(instant, dayjsLocale),
+        }),
     };
-  }, [locale, setLocale]);
+  }, [locale, setLocale, i18n]);
 
   return (
     <I18nextProvider i18n={i18n}>

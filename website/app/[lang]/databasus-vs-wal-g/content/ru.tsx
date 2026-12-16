@@ -241,7 +241,7 @@ export default function DatabasusVsWalGPage() {
                   функции одинаковы для всех поддерживаемых баз.
                 </li>
                 <li>
-                  <strong>Поддержка версий</strong>: PostgreSQL с 12 по 18
+                  <strong>Поддержка версий</strong>: PostgreSQL с 12 по 19
                   версию с оптимизациями под конкретные версии.
                 </li>
                 <li>
@@ -709,11 +709,10 @@ export default function DatabasusVsWalGPage() {
               <ul>
                 <li>Локальное хранилище</li>
                 <li>Amazon S3 и S3-совместимые сервисы</li>
-                <li>Google Drive</li>
                 <li>Cloudflare R2</li>
                 <li>Azure Blob Storage</li>
                 <li>NAS (сетевые хранилища)</li>
-                <li>Dropbox</li>
+                <li>FTP</li>
               </ul>
 
               <h3 id="storage-wal-g">Хранилища WAL-G</h3>

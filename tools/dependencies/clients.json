@@ -1,0 +1,1115 @@
+{
+  "schema": 1,
+  "archives": [
+    {
+      "bundle": "mariadb-10.6",
+      "version": "1:10.6.28+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "x64",
+      "url": "https://archive.mariadb.org/mariadb-10.6.28/repo/ubuntu/pool/main/m/mariadb-10.6/mariadb-client-10.6_10.6.28+maria~ubu2204_amd64.deb",
+      "sha256": "cdf2ef9b6592443f864b1fbf934b8e1f3933c13950db7b5348587d5ca8266d8b",
+      "files": [
+        {
+          "path": "assets/tools/x64/mariadb/mariadb-10.6/bin/mariadb-dump",
+          "member": "usr/bin/mysqldump",
+          "sha256": "b378c34489e61a72eb756949a66ee304ec7a3c23a81b7fcb1487789895c0e672",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-10.6",
+      "version": "1:10.6.28+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "x64",
+      "url": "https://archive.mariadb.org/mariadb-10.6.28/repo/ubuntu/pool/main/m/mariadb-10.6/mariadb-client-core-10.6_10.6.28+maria~ubu2204_amd64.deb",
+      "sha256": "24ebe8578c5e4bd612896d165280bd5fd3a9304dcc04fbfcc4f6bd65293b979e",
+      "files": [
+        {
+          "path": "assets/tools/x64/mariadb/mariadb-10.6/bin/mariadb",
+          "member": "usr/bin/mysql",
+          "sha256": "553e43e119fe85ee663669e989f1cc865356fdd79392f8de70a10ca91db1e651",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-10.6",
+      "version": "1:10.6.28+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "arm",
+      "url": "https://archive.mariadb.org/mariadb-10.6.28/repo/ubuntu/pool/main/m/mariadb-10.6/mariadb-client-10.6_10.6.28+maria~ubu2204_arm64.deb",
+      "sha256": "c3428b74df01adf73495ad6043bf3e1af1b2d3d99b21ec3cd6038900d1dbb21d",
+      "files": [
+        {
+          "path": "assets/tools/arm/mariadb/mariadb-10.6/bin/mariadb-dump",
+          "member": "usr/bin/mysqldump",
+          "sha256": "877fa1aa53b8a246f991dbea77e039c2e252486d7d551423ab4899bd7eec1437",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-10.6",
+      "version": "1:10.6.28+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "arm",
+      "url": "https://archive.mariadb.org/mariadb-10.6.28/repo/ubuntu/pool/main/m/mariadb-10.6/mariadb-client-core-10.6_10.6.28+maria~ubu2204_arm64.deb",
+      "sha256": "95a40f79dca1cfd3627150b986d231e697157243300150b4dd6bd4c0a836e062",
+      "files": [
+        {
+          "path": "assets/tools/arm/mariadb/mariadb-10.6/bin/mariadb",
+          "member": "usr/bin/mysql",
+          "sha256": "360e60763183d44ad82cda36da4d9008d59ddd804c51530342c22ec0599708f0",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-12.3",
+      "version": "1:12.3.4+maria~deb12",
+      "build_family": "debian12",
+      "architecture": "x64",
+      "url": "https://archive.mariadb.org/mariadb-12.3.4/repo/debian/pool/main/m/mariadb/mariadb-client_12.3.4+maria~deb12_amd64.deb",
+      "sha256": "58b5202e6af0bf70cc08836ca70fb162cb7fbdb669724f30c254ff3af7331a83",
+      "files": [
+        {
+          "path": "assets/tools/x64/mariadb/mariadb-12.3/bin/mariadb-dump",
+          "member": "usr/bin/mariadb-dump",
+          "sha256": "41dde9cefb59fc9dcec31244bec57cd9db03425d7b8d8768513b90748b5de3db",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-12.3",
+      "version": "1:12.3.4+maria~deb12",
+      "build_family": "debian12",
+      "architecture": "x64",
+      "url": "https://archive.mariadb.org/mariadb-12.3.4/repo/debian/pool/main/m/mariadb/mariadb-client-core_12.3.4+maria~deb12_amd64.deb",
+      "sha256": "34a3a936250cd94876181696773416e781775bf7ce2913bf81bf4b1cbbd0aa81",
+      "files": [
+        {
+          "path": "assets/tools/x64/mariadb/mariadb-12.3/bin/mariadb",
+          "member": "usr/bin/mariadb",
+          "sha256": "18038cb1867f67e1e869019c6ed3d745e6b0da5b0d17aa5bda5fccba936cedcb",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-12.3",
+      "version": "1:12.3.4+maria~deb12",
+      "build_family": "debian12",
+      "architecture": "arm",
+      "url": "https://archive.mariadb.org/mariadb-12.3.4/repo/debian/pool/main/m/mariadb/mariadb-client_12.3.4+maria~deb12_arm64.deb",
+      "sha256": "fb8f73c7415b37f353459589b4741635579c0c2438657ba431c0bb2a89e5bd62",
+      "files": [
+        {
+          "path": "assets/tools/arm/mariadb/mariadb-12.3/bin/mariadb-dump",
+          "member": "usr/bin/mariadb-dump",
+          "sha256": "aa198a0414bfa68e8722d4f13dfe0514269110450ac76e996860d4b958c73ec9",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-12.3",
+      "version": "1:12.3.4+maria~deb12",
+      "build_family": "debian12",
+      "architecture": "arm",
+      "url": "https://archive.mariadb.org/mariadb-12.3.4/repo/debian/pool/main/m/mariadb/mariadb-client-core_12.3.4+maria~deb12_arm64.deb",
+      "sha256": "7a32af5357f1a8145406cb29249035fe77b1df8a3c166395eba306f0f8618f3f",
+      "files": [
+        {
+          "path": "assets/tools/arm/mariadb/mariadb-12.3/bin/mariadb",
+          "member": "usr/bin/mariadb",
+          "sha256": "eb67c9d8579ee43e88b89cbad5ca1cffe986a1c003b6f2a5861155227e0c9ec0",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-13.0",
+      "version": "1:13.0.2+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "x64",
+      "url": "https://archive.mariadb.org/mariadb-13.0.2/repo/ubuntu/pool/main/m/mariadb/mariadb-client_13.0.2+maria~ubu2204_amd64.deb",
+      "sha256": "936807d9758c1dd2459cf479df14ccca7633b66402e0d19b09c2bb52b6996704",
+      "files": [
+        {
+          "path": "assets/tools/x64/mariadb/mariadb-13.0/bin/mariadb-dump",
+          "member": "usr/bin/mariadb-dump",
+          "sha256": "54253d39ad636b354eeb8217e3b288858bbaa901d667c5b5f288468400bd519a",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-13.0",
+      "version": "1:13.0.2+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "x64",
+      "url": "https://archive.mariadb.org/mariadb-13.0.2/repo/ubuntu/pool/main/m/mariadb/mariadb-client-core_13.0.2+maria~ubu2204_amd64.deb",
+      "sha256": "ac170f8838065aa8ae397c6982404a47cf704ffb3584291a95b9b313a8ff4cd7",
+      "files": [
+        {
+          "path": "assets/tools/x64/mariadb/mariadb-13.0/bin/mariadb",
+          "member": "usr/bin/mariadb",
+          "sha256": "6bd80fa5dfe4a98f34b0ef363ca4809818f01f2bfcd865652af157f0833db990",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-13.0",
+      "version": "1:13.0.2+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "arm",
+      "url": "https://archive.mariadb.org/mariadb-13.0.2/repo/ubuntu/pool/main/m/mariadb/mariadb-client_13.0.2+maria~ubu2204_arm64.deb",
+      "sha256": "254cab40aed67d1f3b5142eca342524e55ae00b0401e648db1c9265e5f50daf1",
+      "files": [
+        {
+          "path": "assets/tools/arm/mariadb/mariadb-13.0/bin/mariadb-dump",
+          "member": "usr/bin/mariadb-dump",
+          "sha256": "1218e655ce2bf8172fd360a1be5a2071ebda0d2218604c6f1d4f4618d9678667",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mariadb-13.0",
+      "version": "1:13.0.2+maria~ubu2204",
+      "build_family": "ubuntu2204",
+      "architecture": "arm",
+      "url": "https://archive.mariadb.org/mariadb-13.0.2/repo/ubuntu/pool/main/m/mariadb/mariadb-client-core_13.0.2+maria~ubu2204_arm64.deb",
+      "sha256": "2b135c37e014478dffd949f3eb9f2008b6e433fbdf0b9b6a623e29eff5f41a65",
+      "files": [
+        {
+          "path": "assets/tools/arm/mariadb/mariadb-13.0/bin/mariadb",
+          "member": "usr/bin/mariadb",
+          "sha256": "68fe19f4e4bb36c8bf7d6f9b8b9876139d28243aa75727db0191050b88201dac",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-12",
+      "version": "12.22-3.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-12/postgresql-client-12_12.22-3.pgdg12+1_amd64.deb",
+      "sha256": "08fceee95b0126f195e47f369eeffebb4fa38441b1cd69357b9e398b5912476a",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-12/bin/pg_dump",
+          "member": "usr/lib/postgresql/12/bin/pg_dump",
+          "sha256": "36454df03050b264a4e304ff478682e00867484296551a254e958b60c53f3195",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-12/bin/pg_restore",
+          "member": "usr/lib/postgresql/12/bin/pg_restore",
+          "sha256": "db760287fe7e845da6261d412864ae5936b271e5dc3b46de13a8776438dd0933",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-12/bin/psql",
+          "member": "usr/lib/postgresql/12/bin/psql",
+          "sha256": "97051925637540a4962bcd30d45b5bb7203aed906748dd3f1380c012904e9885",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-13",
+      "version": "13.23-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-13/postgresql-client-13_13.23-1.pgdg12+1_amd64.deb",
+      "sha256": "d0d03eaefd9764310898fa639b3f2b3f4801758801f76f6898f965d528e4e33e",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-13/bin/pg_dump",
+          "member": "usr/lib/postgresql/13/bin/pg_dump",
+          "sha256": "ad8d07a3a01d74898c71a04c1722ddff31934aa3849224660bed4a4030aa20ad",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-13/bin/pg_restore",
+          "member": "usr/lib/postgresql/13/bin/pg_restore",
+          "sha256": "12d0be42bb48588a23fe682393e54b8d238027c32d43289741ea9cacef9505db",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-13/bin/psql",
+          "member": "usr/lib/postgresql/13/bin/psql",
+          "sha256": "1662208e8d17e4741e270ce94c7152f28a6ced651d32142fbc5e5ecb440ede47",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-14",
+      "version": "14.25-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-14/postgresql-client-14_14.25-1.pgdg12+1_amd64.deb",
+      "sha256": "4d01e1ef33c162f13fe3e351f3f503cea7eddea09f05141c6174cd13d7c52659",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-14/bin/pg_dump",
+          "member": "usr/lib/postgresql/14/bin/pg_dump",
+          "sha256": "4545b4c004d339a836cd51b7b981ad1701796b9ce99d4406935d66fb8aa4c0cb",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-14/bin/pg_restore",
+          "member": "usr/lib/postgresql/14/bin/pg_restore",
+          "sha256": "0e0622ac6951b801086896d5684b6b8f4957f8f14ce8a9b8caca7d0efe859e4c",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-14/bin/psql",
+          "member": "usr/lib/postgresql/14/bin/psql",
+          "sha256": "5eb0b2280dbe644a8cd403ff62d7283b8ccdb3521198e45f688e5ce37ff9cacb",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-15",
+      "version": "15.20-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-15/postgresql-client-15_15.20-1.pgdg12+1_amd64.deb",
+      "sha256": "b59b54f490c375812a419d2980b99c11024ef231eac08b7c01deddfb7dcd89b2",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-15/bin/pg_dump",
+          "member": "usr/lib/postgresql/15/bin/pg_dump",
+          "sha256": "b1cec550ff2b57c85e975e80fdfc447aaeb5bb71d58c29e034bd8bc298e0f6c0",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-15/bin/pg_restore",
+          "member": "usr/lib/postgresql/15/bin/pg_restore",
+          "sha256": "46c80882f8538286695bdec6c2c66566c422be50336191560e2070c93596575b",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-15/bin/psql",
+          "member": "usr/lib/postgresql/15/bin/psql",
+          "sha256": "f5882c952e8012bc13ed0e95eddd1ee754f792c9f1307a7c87d2963dc829bd63",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-16",
+      "version": "16.16-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-16/postgresql-client-16_16.16-1.pgdg12+1_amd64.deb",
+      "sha256": "392dffceb180c034786f00426b1f71fdc810c85f4a0aba95f3260364bdf9e2b9",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-16/bin/pg_dump",
+          "member": "usr/lib/postgresql/16/bin/pg_dump",
+          "sha256": "25a4d9f9d812af0a779c51c963feaa17c130963404f4eeb2f73a07f0c5660fa5",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-16/bin/pg_restore",
+          "member": "usr/lib/postgresql/16/bin/pg_restore",
+          "sha256": "a7870951e336959079342a5d03628a46698fd5cf4a71e24d65d65a834a56e3bc",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-16/bin/psql",
+          "member": "usr/lib/postgresql/16/bin/psql",
+          "sha256": "4acb644b6337743983a8845470e89ae2a712bfa80b0dcb14e03750a478d8c93e",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-17",
+      "version": "17.12-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-17/postgresql-client-17_17.12-1.pgdg12+1_amd64.deb",
+      "sha256": "6c572106b1caedd8e8357ac932f52860f8f6dcec186579a56431ea964437ae32",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-17/bin/pg_basebackup",
+          "member": "usr/lib/postgresql/17/bin/pg_basebackup",
+          "sha256": "17a7a2c7441f8d39878bca72d1f142aafdfe55bfea50a9a459d8e3e1ecdd6ecf",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-17/bin/pg_combinebackup",
+          "member": "usr/lib/postgresql/17/bin/pg_combinebackup",
+          "sha256": "e74c5075dba3c8498c0b99ecdb3dd238e5a8c69f198d4ca95cd11adfbfc2f059",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-17/bin/pg_dump",
+          "member": "usr/lib/postgresql/17/bin/pg_dump",
+          "sha256": "f51602b424e39a6bdb244c939d19100f18e14fc62079e9224200effd5c171713",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-17/bin/pg_receivewal",
+          "member": "usr/lib/postgresql/17/bin/pg_receivewal",
+          "sha256": "066920f000299c4573952bde9ab70b776c9af8e5fc2a7b165782fcd1b6aab90d",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-17/bin/pg_restore",
+          "member": "usr/lib/postgresql/17/bin/pg_restore",
+          "sha256": "c6c3469afe840f4666405101dbfef9aa4e52e1bdb528a7b0f3f412f69e49e2c3",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-17/bin/psql",
+          "member": "usr/lib/postgresql/17/bin/psql",
+          "sha256": "0ee77741106e1e6525648adaeb565bca4e7708ac1ff0d4dd2af80f3dc2d8b85f",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-18",
+      "version": "18.7-1.pgdg12+2",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg12+2_amd64.deb",
+      "sha256": "4c5cbe1c266f47eca7631e73d8ae3b60582f67120bee3b015110e4b0b4adf76d",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-18/bin/pg_basebackup",
+          "member": "usr/lib/postgresql/18/bin/pg_basebackup",
+          "sha256": "cbf3c608b07c59c9404ee94e59e73373dd17dab93605e0320c4abde0ca4fbdbe",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-18/bin/pg_combinebackup",
+          "member": "usr/lib/postgresql/18/bin/pg_combinebackup",
+          "sha256": "0cc43a7132223cbacd1bab064b8e419ea4649bd5d5569c97738cbf1c57cbdc73",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-18/bin/pg_dump",
+          "member": "usr/lib/postgresql/18/bin/pg_dump",
+          "sha256": "49ff3d2b38958c977205fd30007f0bf5ee0165747fffdf2a85af0d84fed26e81",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-18/bin/pg_receivewal",
+          "member": "usr/lib/postgresql/18/bin/pg_receivewal",
+          "sha256": "db7f0e9ea7b5fa893567923c3cd54269c4bd7e10d04959ece1e7badf11ea427e",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-18/bin/pg_restore",
+          "member": "usr/lib/postgresql/18/bin/pg_restore",
+          "sha256": "ab7f6e74a6e89f9e7346560c69dcbf34e193886e5a25b9d4f22867a5fb1b9212",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-18/bin/psql",
+          "member": "usr/lib/postgresql/18/bin/psql",
+          "sha256": "b72cd11342d78e91e33f20615ac98fac84fcb99dc31c474ebfd9b7312bb092c0",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-5.7",
+      "version": "5.7.44",
+      "build_family": "linux-glibc2.12",
+      "architecture": "x64",
+      "url": "https://cdn.mysql.com/archives/mysql-5.7/mysql-5.7.44-linux-glibc2.12-x86_64.tar.gz",
+      "sha256": "798ff0a14cdc1ab259f8a3b6a7f683403e9bbaa85957d82e5370f82b27ba6805",
+      "files": [
+        {
+          "path": "assets/tools/x64/mysql/mysql-5.7/bin/mysql",
+          "member": "mysql-5.7.44-linux-glibc2.12-x86_64/bin/mysql",
+          "sha256": "6f376c7dd75b721c07c17170bb649328fa53011226bfb7732a5dc3214b21d5e3",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/mysql/mysql-5.7/bin/mysqldump",
+          "member": "mysql-5.7.44-linux-glibc2.12-x86_64/bin/mysqldump",
+          "sha256": "2cb0470183178ec86ccb20e88a8497d473cf0f219eda78b0c742f4d5a10f5a9c",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-8.0",
+      "version": "8.0.46",
+      "build_family": "linux-glibc2.28",
+      "architecture": "x64",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-8.0/mysql-8.0.46-linux-glibc2.28-x86_64.tar.xz",
+      "sha256": "0fcdb2e88b5bb151118420745070a34621463dd85a50e1eacd7c3aa1b9d1f4a2",
+      "files": [
+        {
+          "path": "assets/tools/x64/mysql/mysql-8.0/bin/mysql",
+          "member": "mysql-8.0.46-linux-glibc2.28-x86_64/bin/mysql",
+          "sha256": "f30868ffc338aa070f4781602170f0c7bd87f6cceb6105b91728a7bb7342ae35",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/mysql/mysql-8.0/bin/mysqldump",
+          "member": "mysql-8.0.46-linux-glibc2.28-x86_64/bin/mysqldump",
+          "sha256": "832b0e08f46452af1e410a214778b48dff2fbf2ca7b760fcbf0655052ecf3761",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-8.4",
+      "version": "8.4.13.1",
+      "build_family": "linux-glibc2.28",
+      "architecture": "x64",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.1-linux-glibc2.28-x86_64.tar.xz",
+      "sha256": "cd7a682ff3a42d41783d7df26e820e290a1a9b832d263e0ec446ae96bc7eb03d",
+      "files": [
+        {
+          "path": "assets/tools/x64/mysql/mysql-8.4/bin/mysql",
+          "member": "mysql-8.4.13.1-linux-glibc2.28-x86_64/bin/mysql",
+          "sha256": "b1673c181fdf70c3a8360505ecaa66ecb9eae47953967ce829171c7aafce0a3f",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/mysql/mysql-8.4/bin/mysqldump",
+          "member": "mysql-8.4.13.1-linux-glibc2.28-x86_64/bin/mysqldump",
+          "sha256": "36e9732adf96a012d5026739b93dbadfd362d491afc69020790ba8c6fc9c3bd7",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-9",
+      "version": "9.7.4.1",
+      "build_family": "linux-glibc2.28",
+      "architecture": "x64",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-9.7/mysql-9.7.4.1-linux-glibc2.28-x86_64.tar.xz",
+      "sha256": "f6c55a371e9f68cde4baa16fa31e9229e81254ad70c94cb78e55ec6d9aa31df5",
+      "files": [
+        {
+          "path": "assets/tools/x64/mysql/mysql-9/bin/mysql",
+          "member": "mysql-9.7.4.1-linux-glibc2.28-x86_64/bin/mysql",
+          "sha256": "ebbf3b567fd7a2a129aba4ecc01684e95dc7d6da2ec042dd621ceb84ad2048ac",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/mysql/mysql-9/bin/mysqldump",
+          "member": "mysql-9.7.4.1-linux-glibc2.28-x86_64/bin/mysqldump",
+          "sha256": "0564572b659542fde2c07aeeec13856d1b7873bb7d0420a2c8c6cfa1f9cecd4e",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-26",
+      "version": "26.10.0.1",
+      "build_family": "linux-glibc2.28",
+      "architecture": "x64",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-26.10/mysql-26.10.0.1-linux-glibc2.28-x86_64.tar.xz",
+      "sha256": "a5866193695aa2340a67416750905c3b002da381e3167f2b68fdae2362317202",
+      "files": [
+        {
+          "path": "assets/tools/x64/mysql/mysql-26/bin/mysql",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-x86_64/bin/mysql",
+          "sha256": "0f99f41d1bb712e20fd0c97614c6c983390a586ec4d9bc44cb78e02a82b463d2",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/mysql/mysql-26/bin/mysqldump",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-x86_64/bin/mysqldump",
+          "sha256": "58081e891d11bcbc601dbc796f884b903a6f557191a3788efd2dc89c40d76e20",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/mysql/mysql-26/lib/private/libcrypto.so.3",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-x86_64/lib/private/libcrypto.so.3",
+          "sha256": "495616616238398dccf7cfea22f846f2aab01d1dcdbd2344f832d4312fe5e4f6",
+          "mode": 420
+        },
+        {
+          "path": "assets/tools/x64/mysql/mysql-26/lib/private/libssl.so.3",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-x86_64/lib/private/libssl.so.3",
+          "sha256": "78ae74e4cc70d4e19478065ee00c5b1864cf8528c725eb6230ce0e6ec0d9feb5",
+          "mode": 420
+        }
+      ]
+    },
+    {
+      "bundle": "mongodb",
+      "version": "100.20.1",
+      "build_family": "ubuntu2204",
+      "architecture": "x64",
+      "url": "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.20.1.tgz",
+      "sha256": "2d56bb351383f7a42ffb866666631da8b7bcd82503b273e0c16d3be201ad12c1",
+      "files": [
+        {
+          "path": "assets/tools/x64/mongodb/bin/mongodump",
+          "member": "mongodb-database-tools-ubuntu2204-x86_64-100.20.1/bin/mongodump",
+          "sha256": "a2e1b06ad83a67b6df08b87f0d50b42210771b34b6abd85b8f95f754dacf20b2",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/mongodb/bin/mongorestore",
+          "member": "mongodb-database-tools-ubuntu2204-x86_64-100.20.1/bin/mongorestore",
+          "sha256": "91481e1d554bbdd14f4af8389868adfa6fefc0b81fe58158e05b3644730e1fb0",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-12",
+      "version": "12.22-3.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-12/postgresql-client-12_12.22-3.pgdg12+1_arm64.deb",
+      "sha256": "9a003291351ccd42038635f5e47ac591d4192d33e638068bf7e4728c08a5c609",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-12/bin/pg_dump",
+          "member": "usr/lib/postgresql/12/bin/pg_dump",
+          "sha256": "47e46497d99c13912d3107ff24aabddc907d8b756eada8b0398d3c52bbbb542b",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-12/bin/pg_restore",
+          "member": "usr/lib/postgresql/12/bin/pg_restore",
+          "sha256": "f461191274aa442345eb0c8360577a5f0cc740b51addcfee3a40114f2eeb3b80",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-12/bin/psql",
+          "member": "usr/lib/postgresql/12/bin/psql",
+          "sha256": "7601d1d0c7eb9bb28a8325f439e8c41aae37505a6e22febc05078be23ea4d877",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-13",
+      "version": "13.23-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-13/postgresql-client-13_13.23-1.pgdg12+1_arm64.deb",
+      "sha256": "a531c861a77c4b5c033b0ef3372ee911c6d21a6caf586d1944544d6865e31cb3",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-13/bin/pg_dump",
+          "member": "usr/lib/postgresql/13/bin/pg_dump",
+          "sha256": "c15ccd80974cea3446caaf440d72debf810d9144dd3b1b26603ecc8fbf02dd52",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-13/bin/pg_restore",
+          "member": "usr/lib/postgresql/13/bin/pg_restore",
+          "sha256": "d44ce0c1356a6b1989bc73aa0020ca1f10e22c50c596a10582bc9dcda0e301ce",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-13/bin/psql",
+          "member": "usr/lib/postgresql/13/bin/psql",
+          "sha256": "b7331afd19703d947f3316f43004bdad0cb178c73b3b2cd72abf2e0efd09e689",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-14",
+      "version": "14.25-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-14/postgresql-client-14_14.25-1.pgdg12+1_arm64.deb",
+      "sha256": "3e84018e7ff18ea31c474521d9895eeebbcb76da1ee19f2b6730cbb9ea48a10b",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-14/bin/pg_dump",
+          "member": "usr/lib/postgresql/14/bin/pg_dump",
+          "sha256": "8ec1975beff1294f169f397faceef5ee2861b0978be583ac286449eb6dcb9c4a",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-14/bin/pg_restore",
+          "member": "usr/lib/postgresql/14/bin/pg_restore",
+          "sha256": "dbc00f8383ddf9d8b44e4033407394c3795c784ba8f205afafc665bfb9d1cd5b",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-14/bin/psql",
+          "member": "usr/lib/postgresql/14/bin/psql",
+          "sha256": "86621d03d7c3dee359452158f6176669a6c184f620ab2fa1f2d52137f6c518ab",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-15",
+      "version": "15.20-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-15/postgresql-client-15_15.20-1.pgdg12+1_arm64.deb",
+      "sha256": "1154db5470a4cc15c0d2d00327f20d7f3353c3f1f63090ef742fc7d7ef9439d9",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-15/bin/pg_dump",
+          "member": "usr/lib/postgresql/15/bin/pg_dump",
+          "sha256": "7adc3b20ea19b49a8e0a5515d8045edba27ce03bc43fe8b15cbdbe5c3c5a540b",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-15/bin/pg_restore",
+          "member": "usr/lib/postgresql/15/bin/pg_restore",
+          "sha256": "dd2f7bd6d9076631126f91186934625cdef70c15d6ca4bda35ec67383b21bc40",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-15/bin/psql",
+          "member": "usr/lib/postgresql/15/bin/psql",
+          "sha256": "c076ee89f53d6f2593423ae454eae795aaedca604ccc0feaffaa5df2ef063c93",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-16",
+      "version": "16.16-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-16/postgresql-client-16_16.16-1.pgdg12+1_arm64.deb",
+      "sha256": "1eddb833bea6dfc3b24de5ea3b6f777ae638691c06a44dfabe67ded638fff86b",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-16/bin/pg_dump",
+          "member": "usr/lib/postgresql/16/bin/pg_dump",
+          "sha256": "040b44b48bd6ea29c9dae7dc2956dc8c28c2a9900507a3c08a1f1af406c14fc6",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-16/bin/pg_restore",
+          "member": "usr/lib/postgresql/16/bin/pg_restore",
+          "sha256": "c32207ab1c127d90d006df826254538970ab69130ea5f894179dd971b3c738d1",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-16/bin/psql",
+          "member": "usr/lib/postgresql/16/bin/psql",
+          "sha256": "14aa452bce36bdba64b07368ba3bdb6f03fa6c9ed310b177b4fd921a4d312ad3",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-17",
+      "version": "17.12-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-17/postgresql-client-17_17.12-1.pgdg12+1_arm64.deb",
+      "sha256": "db0da560b6720669e0f82282d53a90c2e5faf7585aa63a95d9fb9224c105e0e2",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-17/bin/pg_basebackup",
+          "member": "usr/lib/postgresql/17/bin/pg_basebackup",
+          "sha256": "4cef981cbe263fb520fe4af5d7f4484c56d18cd8968a95d38c09a32d2a4274fe",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-17/bin/pg_combinebackup",
+          "member": "usr/lib/postgresql/17/bin/pg_combinebackup",
+          "sha256": "75d540f9af2cd32e594f10c9d212f91b93b9bf662c2da8ff03b34bec9aca36b6",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-17/bin/pg_dump",
+          "member": "usr/lib/postgresql/17/bin/pg_dump",
+          "sha256": "c68d16011840abad77d8b231642e34185b4c497f2e9e40cd6077fcebdd7f81e4",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-17/bin/pg_receivewal",
+          "member": "usr/lib/postgresql/17/bin/pg_receivewal",
+          "sha256": "8210ac4f8d65df8b1e0300fa380fa9ad5ed2bd7b7a9f5e1e727ff6161b68eb8d",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-17/bin/pg_restore",
+          "member": "usr/lib/postgresql/17/bin/pg_restore",
+          "sha256": "c1c7ae64d5e4b542915d3989e4a875b81e98a40341af59e560aabe1261f37be6",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-17/bin/psql",
+          "member": "usr/lib/postgresql/17/bin/psql",
+          "sha256": "981c79927bae5eb7aa14afdd3047df723a91561a1752b694aa9db1d5dbca3e37",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-18",
+      "version": "18.7-1.pgdg12+2",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg12+2_arm64.deb",
+      "sha256": "123f3092318336b843c35f3acecd069746cd3cac82721dc5367acf27f8da18d2",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-18/bin/pg_basebackup",
+          "member": "usr/lib/postgresql/18/bin/pg_basebackup",
+          "sha256": "5aa64bae178742162e0ee5d77542cda1b245510740c3dadf68ad6cc63c8abd42",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-18/bin/pg_combinebackup",
+          "member": "usr/lib/postgresql/18/bin/pg_combinebackup",
+          "sha256": "265cad798cc26e289b8c2806c2a15d5f7ac1398c9c2f71acfa8643e83147fb87",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-18/bin/pg_dump",
+          "member": "usr/lib/postgresql/18/bin/pg_dump",
+          "sha256": "ddb3320fb91b064420d13f4ae2bf90a23d5fd5b548b1759f55cf3be4ad19f8d5",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-18/bin/pg_receivewal",
+          "member": "usr/lib/postgresql/18/bin/pg_receivewal",
+          "sha256": "df6d1bebbb21d1c9a1d768b4fdd2bbd82f34aea9e20756f1fcf2d7d6bd4c3a0c",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-18/bin/pg_restore",
+          "member": "usr/lib/postgresql/18/bin/pg_restore",
+          "sha256": "c9453dec12d63cfe6b0d648b285a58fc4b7dadddb83cc82760d22edc0f43c0d6",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-18/bin/psql",
+          "member": "usr/lib/postgresql/18/bin/psql",
+          "sha256": "1072da5bdec322d2f693cc154b5d6fc97134b2d45be2062919ae07670a9341ba",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-8.0",
+      "version": "8.0.46",
+      "build_family": "linux-glibc2.28",
+      "architecture": "arm",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-8.0/mysql-8.0.46-linux-glibc2.28-aarch64.tar.xz",
+      "sha256": "49cda0de886b021df1c2e3e382164ca3c61e93e7e5c4ee90849e13862e30dd7f",
+      "files": [
+        {
+          "path": "assets/tools/arm/mysql/mysql-8.0/bin/mysql",
+          "member": "mysql-8.0.46-linux-glibc2.28-aarch64/bin/mysql",
+          "sha256": "dff3eade0997f2d17995cb60c81a8bacb795b491d818ed061718ee57b0e236a2",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/mysql/mysql-8.0/bin/mysqldump",
+          "member": "mysql-8.0.46-linux-glibc2.28-aarch64/bin/mysqldump",
+          "sha256": "52af6fa624f7c1a23adf72784a07bd513bf91432d7cad9b8545c5644d88fe277",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-8.4",
+      "version": "8.4.13.1",
+      "build_family": "linux-glibc2.28",
+      "architecture": "arm",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.1-linux-glibc2.28-aarch64.tar.xz",
+      "sha256": "ac92df293a881d88e01402e16a1d512cde8f22fbb087ecf2a2a610355e04dc03",
+      "files": [
+        {
+          "path": "assets/tools/arm/mysql/mysql-8.4/bin/mysql",
+          "member": "mysql-8.4.13.1-linux-glibc2.28-aarch64/bin/mysql",
+          "sha256": "8bf006f0716c1bac1d039d2decc55a878d52a1778b7bddfb7d679defaba79aef",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/mysql/mysql-8.4/bin/mysqldump",
+          "member": "mysql-8.4.13.1-linux-glibc2.28-aarch64/bin/mysqldump",
+          "sha256": "998e8a9b4b0a28db593874d094d17dad39052e9d068d1916b7961537f8bdc2e7",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-9",
+      "version": "9.7.4.1",
+      "build_family": "linux-glibc2.28",
+      "architecture": "arm",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-9.7/mysql-9.7.4.1-linux-glibc2.28-aarch64.tar.xz",
+      "sha256": "4b0a499acb6bc7761ad507f92ea3b0e2d0e2872c23a284f9e8a8586911f9315a",
+      "files": [
+        {
+          "path": "assets/tools/arm/mysql/mysql-9/bin/mysql",
+          "member": "mysql-9.7.4.1-linux-glibc2.28-aarch64/bin/mysql",
+          "sha256": "82ca1830350839dcb0cc058dcd866bcb45707e04f156bde1f873993305bcccc7",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/mysql/mysql-9/bin/mysqldump",
+          "member": "mysql-9.7.4.1-linux-glibc2.28-aarch64/bin/mysqldump",
+          "sha256": "1aa72eddfa74ba5a089f20d3a240a4924db205021c368c62f4e5ec8238f2b716",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "mysql-26",
+      "version": "26.10.0.1",
+      "build_family": "linux-glibc2.28",
+      "architecture": "arm",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-26.10/mysql-26.10.0.1-linux-glibc2.28-aarch64.tar.xz",
+      "sha256": "d048bd6c812893daaa6167c4dc6a359fe8ff6be20af6eed0c1bf2e23caf0e7b5",
+      "files": [
+        {
+          "path": "assets/tools/arm/mysql/mysql-26/bin/mysql",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-aarch64/bin/mysql",
+          "sha256": "613c3c36bd998832ea795ccf9d45fdc6eda17cc4599bd64112c265a04dff2c92",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/mysql/mysql-26/bin/mysqldump",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-aarch64/bin/mysqldump",
+          "sha256": "11753925bdf405a6b3e22a68179c7bcc6b3a59d2c1ce56e5ba05eabaa17e9cd5",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/mysql/mysql-26/lib/private/libcrypto.so.3",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-aarch64/lib/private/libcrypto.so.3",
+          "sha256": "3edf95bca7d12a445b3a9127a56fc04ee2207f87c8a2b10e59edee955a6d5377",
+          "mode": 420
+        },
+        {
+          "path": "assets/tools/arm/mysql/mysql-26/lib/private/libssl.so.3",
+          "member": "mysql-26.10.0.1-linux-glibc2.28-aarch64/lib/private/libssl.so.3",
+          "sha256": "68cb67990379fc4b5dcb8ca5396d7a0a8e011d7d6f6f6bb26b128277e736bc04",
+          "mode": 420
+        }
+      ]
+    },
+    {
+      "bundle": "mongodb",
+      "version": "100.20.1",
+      "build_family": "ubuntu2204",
+      "architecture": "arm",
+      "url": "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-arm64-100.20.1.tgz",
+      "sha256": "02e492384155af7d0623148668bc9eaf228529c32555e33d450b3ec18c8dcdd0",
+      "files": [
+        {
+          "path": "assets/tools/arm/mongodb/bin/mongodump",
+          "member": "mongodb-database-tools-ubuntu2204-arm64-100.20.1/bin/mongodump",
+          "sha256": "4589f5d21535a433d8884b124850dbb0e94291791bfb6fa7d399a4f4dbe7df4a",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/mongodb/bin/mongorestore",
+          "member": "mongodb-database-tools-ubuntu2204-arm64-100.20.1/bin/mongorestore",
+          "sha256": "6bfb0c00faa4a83944ce4b31926afcd5f946599e1b68c4f89ecce7f31749db4d",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-17",
+      "version": "17.12-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-17/postgresql-17_17.12-1.pgdg12+1_amd64.deb",
+      "sha256": "40b74e0b676bab321b3d41acf7d5bed9a34ade59ac640b3e24c2fa87905e2ffd",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-17/bin/pg_waldump",
+          "member": "usr/lib/postgresql/17/bin/pg_waldump",
+          "sha256": "71b7f0d4af1fd029990b8fa57c3cf24ff610495ecd05041490ba08f92d64d768",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-18",
+      "version": "18.7-1.pgdg12+2",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-18_18.7-1.pgdg12+2_amd64.deb",
+      "sha256": "09a4325d940af5b69e3ea65d189348b1ffdde552779c875392add22cf2b04fe2",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-18/bin/pg_waldump",
+          "member": "usr/lib/postgresql/18/bin/pg_waldump",
+          "sha256": "8da013f344b080deffd59b6cd5bc329a63d78ec54e7724fb7b753bc2ec9af1de",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-17",
+      "version": "17.12-1.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-17/postgresql-17_17.12-1.pgdg12+1_arm64.deb",
+      "sha256": "08b1c0d5b300ad78ff82be6041f28bf26765da50a42b9152d82c394b2d8bf998",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-17/bin/pg_waldump",
+          "member": "usr/lib/postgresql/17/bin/pg_waldump",
+          "sha256": "8e17a34d93b630fcc39443aa871a44e23ca6ebdd3b86c13fd169416b53442d17",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-18",
+      "version": "18.7-1.pgdg12+2",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-18_18.7-1.pgdg12+2_arm64.deb",
+      "sha256": "c098cbe0b541f78a6a81564a4a37594f0a9d4702b3beb9600a81bd5fef8b55b6",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-18/bin/pg_waldump",
+          "member": "usr/lib/postgresql/18/bin/pg_waldump",
+          "sha256": "d577177927fd5e832e0b772ac07af2c942671688dbc668b4c599a59e89e260bc",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-19",
+      "version": "19.0-2.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-19/postgresql-client-19_19.0-2.pgdg12+1_amd64.deb",
+      "sha256": "8533e4c815190d7db715d200fadbdcfd215a6226746d051097b85d5366fe6bbf",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-19/bin/pg_basebackup",
+          "member": "usr/lib/postgresql/19/bin/pg_basebackup",
+          "sha256": "271d1a1684754e760c6084e5f4975ea55669fbdcd984f6a6782610dc64f6c582",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-19/bin/pg_combinebackup",
+          "member": "usr/lib/postgresql/19/bin/pg_combinebackup",
+          "sha256": "bbf235e789a7e3169cdca9aeaa082e2ee3c34d55be1264bd36f16d612391c9c8",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-19/bin/pg_dump",
+          "member": "usr/lib/postgresql/19/bin/pg_dump",
+          "sha256": "a68098f1886b760d20eace08f42c7df80962785af6e4e9d08472aa654db353b3",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-19/bin/pg_receivewal",
+          "member": "usr/lib/postgresql/19/bin/pg_receivewal",
+          "sha256": "135c9fc722db1be7dab258f16f79fc57479a5e63b2fd06ef9f506f526fcaccd3",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-19/bin/pg_restore",
+          "member": "usr/lib/postgresql/19/bin/pg_restore",
+          "sha256": "14203721b1689c51b933beab94ae7a3e519c958fd0c72d86ce0bce04bf0a1f96",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-19/bin/psql",
+          "member": "usr/lib/postgresql/19/bin/psql",
+          "sha256": "ed8a7902aee09a9d925bfb85f339f883b49a29abbc62fe7032db7efa4378b8a7",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-19",
+      "version": "19.0-2.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-19/postgresql-client-19_19.0-2.pgdg12+1_arm64.deb",
+      "sha256": "b276bf9c06ced1b8de2e8c462a3b1db449b742b4877c4a00d10815f7112e15c2",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-19/bin/pg_basebackup",
+          "member": "usr/lib/postgresql/19/bin/pg_basebackup",
+          "sha256": "715313cc70179308615f5eb5cdd87bc7e265fe9fab49e739fa7beeb8ab2f9f57",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-19/bin/pg_combinebackup",
+          "member": "usr/lib/postgresql/19/bin/pg_combinebackup",
+          "sha256": "6d81f9d672b0e6bcc7f4d553ad56593b682260178cfd2a2945f1fdc16929db0f",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-19/bin/pg_dump",
+          "member": "usr/lib/postgresql/19/bin/pg_dump",
+          "sha256": "c26c3aa2f6cbd6b6469e14185e89f5ed2af583d4eb492a4761ca5afe7ea4b1c6",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-19/bin/pg_receivewal",
+          "member": "usr/lib/postgresql/19/bin/pg_receivewal",
+          "sha256": "f55f4d89b7f0a845b3b1015b756febbd032fdf6db4d16cb3309254ede8c7d631",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-19/bin/pg_restore",
+          "member": "usr/lib/postgresql/19/bin/pg_restore",
+          "sha256": "d1cb9b101a242bcfa037f1bdcc34d83450b16c1e26d49eb1ae0a8842e14cf82f",
+          "mode": 493
+        },
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-19/bin/psql",
+          "member": "usr/lib/postgresql/19/bin/psql",
+          "sha256": "35d9ab3bf7524f503f6459f3c18f5bcee38ba6f00e1409d5879c4e468423bfb5",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-19",
+      "version": "19.0-2.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "x64",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-19/postgresql-19_19.0-2.pgdg12+1_amd64.deb",
+      "sha256": "6e223e6f176aa4057d8cea708efeb53d75a4d39f593be1788e2d548326f6405d",
+      "files": [
+        {
+          "path": "assets/tools/x64/postgresql/postgresql-19/bin/pg_waldump",
+          "member": "usr/lib/postgresql/19/bin/pg_waldump",
+          "sha256": "d2fd3dab9d28a0f4ca1d479f863ffad4441555987f1087b1708507e2e2af601b",
+          "mode": 493
+        }
+      ]
+    },
+    {
+      "bundle": "postgresql-19",
+      "version": "19.0-2.pgdg12+1",
+      "build_family": "pgdg-debian12",
+      "architecture": "arm",
+      "url": "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-19/postgresql-19_19.0-2.pgdg12+1_arm64.deb",
+      "sha256": "34ee84741d61a512a2e04042d0a470bdd0fa0973e5b6a0c5ca9436ff1dd8320c",
+      "files": [
+        {
+          "path": "assets/tools/arm/postgresql/postgresql-19/bin/pg_waldump",
+          "member": "usr/lib/postgresql/19/bin/pg_waldump",
+          "sha256": "aed1392193a3cccb5cbff50e668cf91dc2ec8a48f6eac4c10b07ba0f3363ab3a",
+          "mode": 493
+        }
+      ]
+    }
+  ]
+}

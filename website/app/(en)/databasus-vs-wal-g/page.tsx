@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     description:
       "Compare Databasus and WAL-G PostgreSQL backup tools. See differences in backup approach, multi-database support, ease of use, team features and when to choose each tool.",
     type: "article",
+    locale: "en_US",
     url: "https://databasus.com/databasus-vs-wal-g",
   },
   twitter: {
@@ -239,7 +240,7 @@ export default function DatabasusVsWalGPage() {
                 </li>
                 <li>
                   <strong>Version support</strong>: Supports PostgreSQL versions
-                  12 through 18, with version-specific optimizations.
+                  12 through 19, with version-specific optimizations.
                 </li>
                 <li>
                   <strong>Streamlined management</strong>: All development
@@ -707,11 +708,10 @@ export default function DatabasusVsWalGPage() {
               <ul>
                 <li>Local storage</li>
                 <li>Amazon S3 and S3-compatible services</li>
-                <li>Google Drive</li>
                 <li>Cloudflare R2</li>
                 <li>Azure Blob Storage</li>
                 <li>NAS (Network-attached storage)</li>
-                <li>Dropbox</li>
+                <li>FTP</li>
               </ul>
 
               <h3 id="storage-wal-g">WAL-G storage</h3>

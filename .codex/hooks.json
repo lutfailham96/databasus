@@ -1,13 +1,13 @@
 {
-  "description": "Review the plan, the task's necessity, the diff, architecture and names, plus the full review of a finished OpenSpec proposal and a finished implementation, before Codex finishes a turn.",
+  "description": "Databasus review hooks shared with Claude Code; reviewers run in Codex.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
-            "type": "command",
             "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" session-start --client codex",
-            "timeout": 10
+            "timeout": 10,
+            "type": "command"
           }
         ]
       }
@@ -16,9 +16,9 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" snapshot --client codex",
-            "timeout": 30
+            "timeout": 30,
+            "type": "command"
           }
         ]
       }
@@ -27,46 +27,52 @@
       {
         "hooks": [
           {
-            "type": "command",
-            "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" plan --client codex",
-            "timeout": 600,
-            "statusMessage": "Reviewing the plan"
-          },
-          {
-            "type": "command",
-            "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" necessity --client codex",
-            "timeout": 600,
-            "statusMessage": "Checking whether the task is needed"
-          },
-          {
-            "type": "command",
             "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" diff --client codex",
+            "statusMessage": "Reviewing the diff",
             "timeout": 600,
-            "statusMessage": "Reviewing the diff"
+            "type": "command"
           },
           {
-            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" necessity --client codex",
+            "statusMessage": "Checking whether the task is needed",
+            "timeout": 600,
+            "type": "command"
+          },
+          {
             "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" architecture --client codex",
+            "statusMessage": "Checking architecture",
             "timeout": 600,
-            "statusMessage": "Checking architecture"
+            "type": "command"
           },
           {
-            "type": "command",
-            "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" naming --client codex",
+            "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" code-shape --client codex",
+            "statusMessage": "Checking code shape",
             "timeout": 600,
-            "statusMessage": "Checking names"
+            "type": "command"
           },
           {
-            "type": "command",
+            "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" interface --client codex",
+            "statusMessage": "Checking the interface",
+            "timeout": 600,
+            "type": "command"
+          },
+          {
+            "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" documentation --client codex",
+            "statusMessage": "Checking documentation scope and clarity",
+            "timeout": 600,
+            "type": "command"
+          },
+          {
             "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" implementation --client codex",
+            "statusMessage": "Full implementation review",
             "timeout": 7200,
-            "statusMessage": "Full implementation review"
+            "type": "command"
           },
           {
-            "type": "command",
             "command": "\"$(git rev-parse --show-toplevel)/.agent-hooks/run.sh\" proposal --client codex",
+            "statusMessage": "Full proposal review",
             "timeout": 7200,
-            "statusMessage": "Full proposal review"
+            "type": "command"
           }
         ]
       }

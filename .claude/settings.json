@@ -1,48 +1,80 @@
 {
+  "enabledPlugins": {
+    "gopls-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true
+  },
+  "env": {
+    "AGENT_REVIEW_CLIENT": "claude"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(rg *)",
+      "Bash(grep *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(sort *)",
+      "Bash(cut *)",
+      "Bash(tr *)",
+      "Bash(sed *)",
+      "Bash(diff *)",
+      "Bash(comm *)",
+      "Bash(jq *)",
+      "Bash(ls *)",
+      "Bash(stat *)",
+      "Bash(file *)",
+      "Bash(du *)",
+      "Bash(pwd)",
+      "Bash(realpath *)",
+      "Bash(dirname *)",
+      "Bash(basename *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git blame *)"
+    ],
+    "ask": [
+      "Bash(sort *-o*)",
+      "Bash(git diff *--output*)",
+      "Bash(git log *--output*)",
+      "Bash(git show *--output*)"
+    ]
+  },
   "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" plan --client claude",
+            "statusMessage": "Reviewing the plan",
+            "timeout": 600,
+            "type": "command"
+          },
+          {
+            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" necessity --client claude",
+            "statusMessage": "Checking whether the task is needed",
+            "timeout": 600,
+            "type": "command"
+          },
+          {
+            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" architecture --client claude",
+            "statusMessage": "Checking architecture",
+            "timeout": 600,
+            "type": "command"
+          }
+        ],
+        "matcher": "ExitPlanMode"
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [
           {
-            "type": "command",
             "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" session-start --client claude",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" snapshot --client claude",
-            "timeout": 30
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "ExitPlanMode",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" plan --client claude",
-            "timeout": 600,
-            "statusMessage": "Reviewing the plan"
-          },
-          {
-            "type": "command",
-            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" necessity --client claude",
-            "timeout": 600,
-            "statusMessage": "Checking whether the task is needed"
-          },
-          {
-            "type": "command",
-            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" architecture --client claude",
-            "timeout": 600,
-            "statusMessage": "Checking architecture"
+            "timeout": 10,
+            "type": "command"
           }
         ]
       }
@@ -51,40 +83,63 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" diff --client claude",
+            "statusMessage": "Reviewing the diff",
             "timeout": 600,
-            "statusMessage": "Reviewing the diff"
+            "type": "command"
           },
           {
-            "type": "command",
             "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" necessity --client claude",
+            "statusMessage": "Checking whether the task is needed",
             "timeout": 600,
-            "statusMessage": "Checking whether the task is needed"
+            "type": "command"
           },
           {
-            "type": "command",
             "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" architecture --client claude",
+            "statusMessage": "Checking architecture",
             "timeout": 600,
-            "statusMessage": "Checking architecture"
+            "type": "command"
           },
           {
-            "type": "command",
-            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" naming --client claude",
+            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" code-shape --client claude",
+            "statusMessage": "Checking code shape",
             "timeout": 600,
-            "statusMessage": "Checking names"
+            "type": "command"
           },
           {
-            "type": "command",
+            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" interface --client claude",
+            "statusMessage": "Checking the interface",
+            "timeout": 600,
+            "type": "command"
+          },
+          {
+            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" documentation --client claude",
+            "statusMessage": "Checking documentation scope and clarity",
+            "timeout": 600,
+            "type": "command"
+          },
+          {
             "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" implementation --client claude",
+            "statusMessage": "Full implementation review",
             "timeout": 7200,
-            "statusMessage": "Full implementation review"
+            "type": "command"
           },
           {
-            "type": "command",
             "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" proposal --client claude",
+            "statusMessage": "Full proposal review",
             "timeout": 7200,
-            "statusMessage": "Full proposal review"
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "\"$(git -C \"${CLAUDE_PROJECT_DIR}\" rev-parse --show-toplevel)/.agent-hooks/run.sh\" snapshot --client claude",
+            "timeout": 30,
+            "type": "command"
           }
         ]
       }

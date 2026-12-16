@@ -43,7 +43,6 @@ export const metadata: Metadata = {
 
 export default function SecurityPage() {
   const encryptionPipeline = `PostgreSQL pg_dump → Compression → Encryption → Cloud Storage`;
-  const disableTwoFactorCommand = `docker exec -it databasus ./main --disable-2fa`;
 
   return (
     <>
@@ -159,7 +158,7 @@ export default function SecurityPage() {
               <p>
                 En interne, Databasus utilise une base PostgreSQL pour stocker
                 les détails de connexion, les configurations, les paramètres des
-                notificateurs et des stockages (S3, Google Drive, Dropbox,
+                notificateurs et des stockages (S3, Azure Blob Storage, FTP,
                 etc.).
               </p>
 
@@ -226,7 +225,7 @@ export default function SecurityPage() {
 
               <p>
                 <strong>Résultat</strong> : même si quelqu&apos;un obtient
-                l&apos;accès à votre stockage cloud (S3, Google Drive, etc.), il
+                l&apos;accès à votre stockage cloud (S3, Azure Blob Storage, etc.), il
                 ne peut pas lire les backups sans votre clé maîtresse.
               </p>
 
@@ -297,59 +296,7 @@ export default function SecurityPage() {
               </h2>
 
               <p>
-                Un mot de passe seul ouvre tous les identifiants de bases, les
-                clés de stockage et les sauvegardes que l&apos;instance
-                conserve, donc un administrateur peut exiger un second facteur
-                pour la connexion par mot de passe. Une fois activé, un mot de
-                passe correct envoie un code à six chiffres à l&apos;adresse du
-                compte, et la connexion n&apos;aboutit qu&apos;après la saisie
-                de ce code. Le code cesse de fonctionner dix minutes après son
-                envoi ou après cinq essais erronés, et en demander un autre
-                annule le précédent. Activer le réglage protège la prochaine
-                connexion et laisse fonctionner les sessions déjà ouvertes.
-              </p>
-
-              <p>
-                Le réglage couvre la connexion par mot de passe. Se connecter
-                par Google ou GitHub délivre toujours un jeton directement,
-                parce que ces fournisseurs font leurs propres vérifications
-                multifacteurs : une instance qui veut le second facteur pour
-                tout le monde ne les configure tout simplement pas.
-              </p>
-
-              <p>
-                Il ne peut être activé que si l&apos;instance dispose d&apos;un
-                serveur de messagerie et que chaque administrateur actif porte
-                une vraie adresse, pour que personne ne l&apos;active et ne se
-                retrouve bloqué hors de l&apos;instance. Si la messagerie cesse
-                ensuite de distribuer les e-mails, plus personne n&apos;entre
-                avec un mot de passe, et c&apos;est délibéré : un serveur de
-                messagerie en panne ne doit pas ramener discrètement la
-                connexion à un seul facteur. Un opérateur ayant accès au serveur
-                le désactive :
-              </p>
-
-              <div className="relative my-6">
-                <pre className="overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100">
-                  <code>{disableTwoFactorCommand}</code>
-                </pre>
-                <div className="absolute right-2 top-2">
-                  <CopyButton text={disableTwoFactorCommand} />
-                </div>
-              </div>
-
-              <p>
-                La commande indique ce qu&apos;elle a changé et l&apos;inscrit
-                au journal d&apos;audit, si bien qu&apos;une instance qui a
-                cessé de demander des codes en explique la raison. Elle est
-                documentée à côté de la récupération de mot de passe sur la{" "}
-                <a
-                  href="/fr/password#disable-two-factor"
-                  className="text-blue-400 hover:text-blue-600"
-                >
-                  page mot de passe
-                </a>
-                .
+                Un administrateur peut exiger l&apos;authentification à deux facteurs pour la connexion par mot de passe : un code envoyé par e-mail ou un code d&apos;une application d&apos;authentification (TOTP). Si le second facteur est hors de portée, par exemple parce que le serveur de messagerie ne fonctionne plus ou qu&apos;un téléphone a été perdu, la console du serveur désactive l&apos;exigence ou réinitialise l&apos;application d&apos;un compte, comme le décrit la <a href="/fr/password#disable-two-factor" className="text-blue-400 hover:text-blue-600">page mot de passe</a>.
               </p>
 
               <h2 id="security-and-reliability-engineering">
@@ -357,117 +304,134 @@ export default function SecurityPage() {
               </h2>
 
               <p>
-                Databasus manipule des données sensibles, donc la prévention des
-                vulnérabilités, des accès non autorisés et des fuites de données
-                est une préoccupation de premier plan. Nous y investissons des
-                deux côtés du système : dans le code lui-même (contrôles de
-                permissions, chiffrement, gestion soigneuse des secrets) et dans
-                l&apos;infrastructure qui l&apos;entoure (analyse des
-                dépendances, réponse aux CVE, pratiques DevSecOps). Le pipeline
-                ci-dessous s&apos;exécute automatiquement sur chaque commit et
-                PR. Aucune couche ne suffit à elle seule, mais ensemble elles
-                réduisent le risque qu&apos;un code vulnérable, des dépendances
-                dangereuses, des images cassées ou des backups non restaurables
-                atteignent une release.
+                Databasus traite des données sensibles. Avant chaque version, des contrôles
+                automatiques recherchent les problèmes de sécurité et vérifient que les
+                sauvegardes peuvent être restaurées. Ils réduisent les risques, mais ne
+                garantissent pas l’absence de vulnérabilités.
               </p>
 
               <h3 id="static-analysis">Analyse statique</h3>
 
               <p>
-                L&apos;analyse statique s&apos;exécute en plusieurs passes
-                indépendantes. CodeQL analyse l&apos;ensemble du code à la
-                recherche de problèmes de sécurité. CodeRabbit relit chaque PR
-                et exécute <strong>gitleaks</strong> pour la détection de
-                secrets et <strong>semgrep</strong> pour les règles de sécurité
-                directement dans la revue. Les Dockerfiles et les workflows CI
-                ont leurs propres règles supplémentaires (références
-                d&apos;actions épinglées, permissions de moindre privilège,
-                images de base suspectes), si bien que les schémas non sûrs sont
-                signalés avant même d&apos;être fusionnés.
+                CodeQL analyse Go, JavaScript/TypeScript et les workflows GitHub Actions.
+                gitleaks recherche les secrets exposés dans l’historique Git de la version.
+                semgrep vérifie le code source, les Dockerfiles et les workflows CI à l’aide
+                de règles de sécurité. Ces analyses sont exécutées avant chaque version et
+                chaque semaine.
               </p>
 
               <p>
-                En plus de ces contrôles par PR, <strong>Codex Security</strong>{" "}
-                d&apos;OpenAI effectue des audits réguliers et plus approfondis
-                de tout le code. C&apos;est un programme distinct qui détecte
-                les problèmes architecturaux et transverses que les analyses
-                limitées au moment de la PR laissent passer.
+                Les alertes CodeQL de niveau <strong>CRITICAL</strong> ouvertes dans
+                l’analyse de la version bloquent sa publication. Les alertes{" "}
+                <strong>HIGH</strong> génèrent des avertissements.
               </p>
 
               <h3 id="dependency-management">Gestion des dépendances</h3>
 
               <p>
-                Dependabot surveille toutes nos dépendances par rapport à la
-                GitHub Advisory Database et fait remonter les CVE quelques
-                minutes après leur publication. Les mises à jour sont appliquées
-                avec un délai, pour laisser aux versions fraîchement publiées le
-                temps de mûrir avant que nous les adoptions : une défense
-                délibérée contre les attaques de la chaîne
-                d&apos;approvisionnement, comme les paquets compromis.
+                Les mises à jour ordinaires attendent sept jours complets pour les paquets,
+                les outils de développement et les GitHub Actions. Le délai est de quatorze
+                jours pour les images, les clients de bases de données et les extensions de
+                vérification autonomes. Les responsables vérifient les dates
+                de publication et la compatibilité, y compris pour les versions exactes et
+                les mises à jour de sécurité qui peuvent contourner les filtres
+                d’ancienneté. Toute exception est signalée avec son motif.
               </p>
 
               <p>
-                La <strong>Dependency Review Action</strong> bloque
-                catégoriquement toute PR qui introduit une nouvelle CVE{" "}
-                <strong>HIGH</strong> ou <strong>CRITICAL</strong>.
+                Dependency Review Action compare la version candidate à la précédente et
+                bloque les nouvelles vulnérabilités <strong>HIGH</strong> ou{" "}
+                <strong>CRITICAL</strong>. govulncheck fait échouer le contrôle Go si notre
+                code peut appeler une fonction ayant une vulnérabilité connue. La commande{" "}
+                <code>go mod verify</code> compare les modules Go téléchargés aux sommes de
+                contrôle enregistrées.
               </p>
 
-              <h3 id="container-and-ci-hardening">
-                Durcissement des conteneurs et de la CI
-              </h3>
+              <p>
+                Avant la publication d’une version ou d’images de développement,{" "}
+                <code>mise run verify-deps</code> vérifie les versions fixes des outils,
+                images et GitHub Actions. Il contrôle aussi la cohérence des versions
+                associées des environnements d’exécution, ainsi que les empreintes et les
+                droits d’exécution des clients de bases de données inclus dans le dépôt. Ces
+                vérifications couvrent une liste définie de déclarations et de fichiers
+                locaux. Les gestionnaires de paquets vérifient séparément les versions
+                verrouillées et les sommes de contrôle des paquets téléchargés.
+              </p>
+
+              <p>
+                Le contrôle local des dépendances ne certifie pas la sécurité du code tiers
+                et n’impose pas un délai minimal après publication à chaque dépendance. Le
+                choix et la revue des versions restent à la charge des responsables du
+                projet.
+              </p>
+
+              <h3 id="container-and-ci-hardening">Sécurité des conteneurs et de la CI</h3>
 
               <ul>
                 <li>
-                  Les images de conteneurs sont analysées avec{" "}
-                  <strong>Trivy</strong> à chaque build.
+                  Trivy analyse l’image de l’application sur amd64 et arm64. Les
+                  vulnérabilités <strong>CRITICAL</strong> disposant d’un correctif font
+                  échouer le contrôle. Les vulnérabilités <strong>HIGH</strong> avec correctif
+                  sont signalées sans le bloquer. Les vulnérabilités sans correctif sont
+                  exclues de ce contrôle.
                 </li>
                 <li>
-                  Une passe Trivy distincte sur le Dockerfile détecte les
-                  erreurs de configuration avant qu&apos;elles n&apos;arrivent
-                  dans une image.
+                  Une analyse de configuration Trivy distincte bloque les problèmes{" "}
+                  <strong>HIGH</strong> et <strong>CRITICAL</strong> dans les Dockerfiles de
+                  l’application, de l’agent de vérification et de certaines images de test.
                 </li>
                 <li>
-                  Toutes les GitHub Actions sont épinglées sur des SHA de commit
-                  complets plutôt que sur des tags flottants comme{" "}
-                  <code>@v4</code> ou <code>@main</code>, qui ont été un vecteur
-                  d&apos;attaque actif en 2025.
+                  Les GitHub Actions tierces sont fixées à des SHA de commit complets.
+                  Déplacer un tag ne peut donc pas modifier discrètement le code de l’action
+                  exécutée.
                 </li>
                 <li>
-                  Les workflows utilisent par défaut des permissions de moindre
-                  privilège et ne les élèvent par job que lorsque c&apos;est
-                  réellement nécessaire.
+                  Les workflows n’ont par défaut qu’un accès en lecture au dépôt. Chaque tâche
+                  reçoit des droits supplémentaires uniquement si nécessaire.
                 </li>
               </ul>
 
               <h3 id="testing-and-verification">Tests et vérification</h3>
 
               <p>
-                Les chemins critiques sont couverts par des tests unitaires et
-                d&apos;intégration, exécutés contre de vrais conteneurs de bases
-                de données pour chaque moteur et version majeure pris en charge.
+                Des tests unitaires et d’intégration couvrent les comportements critiques.
+                Avant chaque version, des cycles complets de sauvegarde et de restauration
+                sont exécutés dans de vrais conteneurs, pour chaque moteur et version
+                majeure pris en charge. Ils vérifient la restauration des données, pas
+                seulement la création d’un fichier de sauvegarde.
               </p>
 
               <p>
-                La restauration est le chemin qui compte le plus pour un outil
-                de sauvegarde, donc nous la testons explicitement : chaque PR
-                exécute des cycles complets de sauvegarde puis restauration
-                contre ces mêmes conteneurs réels, en vérifiant que les backups
-                peuvent réellement être restaurés de bout en bout, et pas
-                seulement écrits avec succès.
+                Les contrôles incluent aussi le lint, la vérification des types, les tests
+                dans le navigateur, les tests de démarrage des images et les compilations et
+                tests natifs sur amd64 et arm64. La publication attend la réussite de toutes
+                les tâches obligatoires, y compris les contrôles de sécurité décrits
+                ci-dessus.
+              </p>
+
+              <h3 id="audits-and-advisories">Audits et avis publiés</h3>
+
+              <p>
+                Databasus est régulièrement audité plus en profondeur par des pentesteurs et par des outils de sécurité basés sur l’IA. Ces audits peuvent révéler des problèmes d’architecture que des analyses plus ciblées risquent de manquer. Ils sont distincts des contrôles automatiques de publication.
               </p>
 
               <p>
-                Le reste du pipeline CI/CD exécute le lint, la vérification de
-                types, la suite de tests complète, des smoke tests d&apos;image
-                et des builds multi-architecture sur chaque PR. Une release ne
-                sort que si tout passe.
+                Les vulnérabilités corrigées sont publiées sous forme d’avis, avec un CVE lorsqu’il est attribué, sur la{" "}
+                <a
+                  href="https://github.com/databasus/databasus/security"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  page Security du dépôt
+                </a>
+                . Les avis publiés montrent un produit fiable, activement maintenu et éprouvé en conditions réelles. Chaque avis de cette page correspond à une faille trouvée et corrigée avant que des attaquants ne la découvrent. Les outils que personne n’audite n’ont rien à publier, ce qui ne veut pas dire qu’ils n’ont rien à corriger : personne n’a encore cherché.
               </p>
 
               <h3 id="reporting-a-vulnerability">Signaler une vulnérabilité</h3>
 
               <p>
-                Vous avez trouvé une vulnérabilité ? Signalez-la via
-                l&apos;onglet GitHub Security, voir{" "}
+                Signalez les vulnérabilités en privé par les moyens de contact indiqués
+                dans{" "}
                 <a
                   href="https://github.com/databasus/databasus?tab=security-ov-file#readme"
                   target="_blank"
@@ -475,7 +439,8 @@ export default function SecurityPage() {
                 >
                   SECURITY.md
                 </a>
-                . Les rapports de sécurité sont traités en priorité absolue.
+                . N’ouvrez pas d’issue publique. Les signalements de sécurité sont
+                prioritaires.
               </p>
             </article>
           </div>

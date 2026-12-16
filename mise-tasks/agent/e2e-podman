@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE description="Run the Podman subset of the verification agent end-to-end suite"
+#MISE dir="backend"
+set -euo pipefail
+
+engine_socket="${E2E_ENGINE_SOCKET:-/run/podman/podman.sock}"
+if ! python3 - "$engine_socket" <<'PY'
+import os
+import socket
+import sys
+
+path = sys.argv[1]
+try:
+    if not os.access(path, os.R_OK | os.W_OK):
+        raise PermissionError(path)
+    with socket.socket(socket.AF_UNIX) as connection:
+        connection.connect(path)
+except OSError as error:
+    print(f"Cannot open engine socket {path}: {error}", file=sys.stderr)
+    sys.exit(1)
+PY
+then
+    if [[ ! -e "$engine_socket" ]]; then
+        printf 'Start the rootful socket with: sudo systemctl enable --now podman.socket\n' >&2
+    else
+        printf 'Grant access with: sudo setfacl -m u:%s:rw %q\n' "$USER" "$engine_socket" >&2
+    fi
+    exit 1
+fi
+
+export DATABASUS_AGENT_E2E_ENGINE_HOST="unix://$engine_socket"
+
+# go test reports nothing for a pattern that matches no subtest, so a renamed scenario would leave
+# the subset silently. The task therefore checks that every listed scenario finished.
+scenarios=(
+    TestVerifyBackup/completes_with_an_encrypted_backup_on_postgres_19
+    TestVerifyBackup/fails_after_one_attempt_when_the_backup_is_broken
+    TestRestoreContainer/runs_the_pinned_server_version_without_root_or_capabilities_when_restoring_a_backup
+)
+tests=()
+subtests=()
+for scenario in "${scenarios[@]}"; do
+    tests+=("${scenario%%/*}")
+    subtests+=("${scenario#*/}")
+done
+run_pattern="^($(printf '%s\n' "${tests[@]}" | sort -u | paste -sd'|'))\$/^($(printf '%s\n' "${subtests[@]}" | paste -sd'|'))\$"
+
+ran_tests_file=$(mktemp)
+trap 'rm -f "$ran_tests_file"' EXIT
+set -o pipefail
+status=0
+go test ${CI:+-race} -json -count=1 -timeout 30m -run "$run_pattern" ./internal/agent/e2e/... 2>&1 |
+    python3 ../scripts/go_test_report.py "$ran_tests_file" || status=$?
+
+missing=()
+for scenario in "${scenarios[@]}"; do
+    if ! awk -F '\t' -v name="$scenario" '$1=="databasus-backend/internal/agent/e2e" && $2==name {passed=($3=="pass")} END {exit !passed}' "$ran_tests_file"; then
+        missing+=("$scenario")
+    fi
+done
+if ((${#missing[@]} > 0)); then
+    printf 'Podman subset scenario reported no result: %s\n' "${missing[@]}" >&2
+    exit 1
+fi
+exit "$status"

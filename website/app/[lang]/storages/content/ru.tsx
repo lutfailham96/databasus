@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OG_LOCALES, getLanguageAlternates, getLocalizedUrl } from "@/app/i18n";
+import { OG_LOCALES, getLanguageAlternates, getLocalizedHref, getLocalizedUrl } from "@/app/i18n";
 import DocsNavbarComponent from "@/app/components/DocsNavbarComponent";
 import DocsSidebarComponent from "@/app/components/DocsSidebarComponent";
 import DocTableOfContentComponent from "@/app/components/DocTableOfContentComponent";
@@ -7,25 +7,22 @@ import DocTableOfContentComponent from "@/app/components/DocTableOfContentCompon
 export const metadata: Metadata = {
   title: "Хранилища - документация Databasus",
   description:
-    "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone и Dropbox.",
+    "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
   keywords: [
     "хранилища Databasus",
     "хранилище бекапов",
     "хранилище S3",
-    "бекап в Google Drive",
     "Cloudflare R2",
     "бекап на NAS",
-    "бекап в Dropbox",
     "локальное хранилище",
     "Azure Blob Storage",
     "бекап на FTP",
     "бекап на SFTP",
-    "бекап через rclone",
   ],
   openGraph: {
     title: "Хранилища - документация Databasus",
     description:
-      "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone и Dropbox.",
+      "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
     type: "article",
     url: getLocalizedUrl("ru", "storages"),
     locale: OG_LOCALES.ru,
@@ -34,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "Хранилища - документация Databasus",
     description:
-      "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone и Dropbox.",
+      "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
   },
   alternates: {
     canonical: getLocalizedUrl("ru", "storages"),
@@ -55,7 +52,7 @@ export default function StoragesPage() {
             "@type": "TechArticle",
             headline: "Хранилища - документация Databasus",
             description:
-              "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Google Drive, Azure Blob Storage, NAS, FTP, SFTP, rclone и Dropbox.",
+              "Список поддерживаемых хранилищ для бекапов Databasus: локальное хранилище, S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP.",
             author: {
               "@type": "Organization",
               name: "Databasus",
@@ -111,12 +108,12 @@ export default function StoragesPage() {
                 </li>
                 <li>
                   <a
-                    href="/ru/storages/google-drive"
+                    href={getLocalizedHref("ru", "storages/neon-object-storage")}
                     className="font-semibold! text-blue-600 hover:text-blue-800"
                   >
-                    Google Drive
+                    Neon Object Storage
                   </a>{" "}
-                  - облачное хранилище от Google
+                  - S3-совместимое объектное хранилище, встроенное в каждый проект Neon
                 </li>
                 <li>
                   <strong>Azure Blob Storage</strong> - облачное хранилище от
@@ -130,10 +127,6 @@ export default function StoragesPage() {
                 </li>
                 <li>
                   <strong>SFTP</strong> - серверы SSH File Transfer Protocol
-                </li>
-                <li>
-                  <strong>rclone</strong> - подключение к более чем 70 облачным
-                  хранилищам через rclone
                 </li>
               </ul>
             </article>
